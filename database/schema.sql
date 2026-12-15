@@ -83,7 +83,9 @@ CREATE TABLE IF NOT EXISTS orders (
   payment_status ENUM('pending','paid','failed') NOT NULL DEFAULT 'pending',
   razorpay_order_id VARCHAR(60) NULL,
   razorpay_payment_id VARCHAR(60) NULL,
-  status ENUM('pending','confirmed','shipped','delivered','cancelled') NOT NULL DEFAULT 'pending',
+  status VARCHAR(50) NOT NULL DEFAULT 'Placed',
+  order_status VARCHAR(50) NOT NULL DEFAULT 'Placed',
+  delivery_pin VARCHAR(10) NOT NULL DEFAULT '1234',
   eta_text VARCHAR(60) DEFAULT '',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

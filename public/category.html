@@ -71,7 +71,7 @@
             <div class="product-desc">${p.description || ''}</div>
             <div class="price-row">
               <span class="price-val">₹${p.price}</span>
-              ${p.mrp > p.price  `<span class="price-mrp">₹${p.mrp}</span>` : ''}
+              ${p.mrp > p.price ? `<span class="price-mrp">?${p.mrp}</span>` : ''}
             </div>
             <div class="btn-group">
               <button class="btn-wish" onclick="addToWishlist(${p.id}, '${escapeQuote(p.name)}', ${p.price}, '${escapeQuote(p.image)}')">❤️ Wishlist</button>

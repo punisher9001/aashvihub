@@ -646,8 +646,8 @@ function renderProductGrid(visibleList, grid, empty, countBadge) {
   grid.innerHTML = visibleList.map(p => {
     // Current selected variant or default first available
     const variants = Array.isArray(p.variants) && p.variants.length > 0
-      ? p.variants
-      : [{ name: p.unit || 'Standard', size: p.unit || 'Standard', color: 'Default', stock: Number(p.stock || 0), price: Number(p.price || 0) }];
+    ? p.variants
+    : [{ name: p.unit || 'Standard', size: p.unit || 'Standard', color: 'Default', stock: Number(p.stock || 0), price: Number(p.price || 0) }];
 
     const activeVar = selectedVariants[p.id] || variants.find(v => v.stock > 0) || variants[0];
     const currentPrice = (activeVar && activeVar.price) ? activeVar.price : p.price;
@@ -658,9 +658,9 @@ function renderProductGrid(visibleList, grid, empty, countBadge) {
     const isWished = wishlist.some(w => w.id === p.id);
 
     const ctl = isProductOOS
-      ? `<button class="btn-unavailable" disabled style="width:100%; padding:8px 12px; border-radius:8px; font-weight:700;">Out of Stock</button>`
-      : n
-        ? `<div class="qty-control" onclick="event.stopPropagation()">
+       `<button class="btn-unavailable" disabled style="width:100%; padding:8px 12px; border-radius:8px; font-weight:700;">Out of Stock</button>`
+      ? n
+         `<div class="qty-control" onclick="event.stopPropagation()">
              <button data-m="${p.id}" aria-label="Decrease quantity">−</button>
              <b>${n}</b>
              <button data-a="${p.id}" aria-label="Increase quantity">+</button>
@@ -673,7 +673,7 @@ function renderProductGrid(visibleList, grid, empty, countBadge) {
            onclick="openProductModal(${p.id})"
            title="Click to view ${esc(p.name)}">
         <button class="btn-wish-toggle" data-w="${p.id}" title="${isWished ? 'Remove from Wishlist' : 'Add to Wishlist'}" style="position:absolute; top:8px; right:8px; background:white; border:none; border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.12); cursor:pointer; font-size:16px; z-index:10; transition:transform 0.2s;" onclick="event.stopPropagation(); toggleWishlist(${p.id});">
-          ${isWished ? '❤️' : '🤍'}
+          ${isWished ? '??' : '??'}
         </button>
         <div class="card-top">
           ${off ? `<div class="discount-badge">${off}% ${esc(T('off'))}</div>` : ''}
@@ -773,7 +773,7 @@ function openDetail(id) {
             <button type="button" class="modal-variant-pill ${isSelected ? 'selected' : ''} ${isOOS ? 'out-of-stock' : ''}"
                     ${isOOS ? 'disabled' : ''}
                     onclick="selectProductVariant(${p.id}, '${esc(v.name)}'); openDetail(${p.id});">
-              ${esc(v.name)}${v.price ? ` • ${inr(v.price)}` : ''}${isOOS ? ' (Out of stock)' : ''}
+              ${esc(v.name)}${v.price ? ` ? ${inr(v.price)}` : ''}${isOOS ? ' (Out of stock)' : ''}
             </button>
           `;
         }).join('')}
@@ -813,7 +813,7 @@ function openDetail(id) {
 
       <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
         <button id="modalAddBtn" class="primary-btn" style="flex:1" ${isVarOOS ? 'disabled style="flex:1; opacity:0.5;"' : ''}>
-          ${isVarOOS ? 'Out of Stock' : (inCart ? `In Cart (${inCart}) • Add More` : `Add to Cart • ${inr(currentPrice)}`)}
+          ${isVarOOS ? 'Out of Stock' : (inCart ? `Add More (${inr(currentPrice)})` : `Add to Cart (${inr(currentPrice)})`)}
         </button>
       </div>
     </div>
@@ -1018,17 +1018,17 @@ function renderCart() {
       const itemPrice = (matchedVariant && matchedVariant.price) ? matchedVariant.price : p.price;
 
       const sizeOptionsHtml = sizesList.map(s => `
-        <option value="${esc(s)}" ${s === curSize ? 'selected' : ''}>${esc(s)}</option>
+        <option value="${esc(s)}" ${${s === curSize ? 'selected' : ''}>${esc(s)}</option>
       `).join('');
 
-      const colorOptionsHtml = colorsList.length > 0 ? colorsList.map(co => `
-        <option value="${esc(co)}" ${co === curColor ? 'selected' : ''}>${esc(co)}</option>
+      const colorOptionsHtml = colorsList.length > 0  colorsList.map(co => `
+        <option value="${esc(co)}" ${${co === curColor ? 'selected' : ''}>${esc(co)}</option>
       `).join('') : `<option value="Default" selected>Default</option>`;
 
       const statusBadge = (!matchedVariant || matchedVariant.stock <= 0)
-        ? `<span style="color:#dc2626; font-size:11.5px; font-weight:800;">✕ Out of Stock</span>`
-        : (c.qty > matchedVariant.stock)
-          ? `<span style="color:#b45309; font-size:11.5px; font-weight:700;">Only ${matchedVariant.stock} in Stock</span>`
+         `<span style="color:#dc2626; font-size:11.5px; font-weight:800;">✕ Out of Stock</span>`
+        : (c.qty > matchedVariant.stock) ? `<span style="color:#b91c1c; font-size:11.5px; font-weight:700;">? Only ${matchedVariant.stock} left</span>` : `<span style="color:#15803d; font-size:11.5px; font-weight:700;">? In Stock (${matchedVariant.stock})</span>`
+           `<span style="color:#b45309; font-size:11.5px; font-weight:700;">Only ${matchedVariant.stock} in Stock</span>`
           : `<span style="color:#15803d; font-size:11.5px; font-weight:700;">✓ In Stock (${matchedVariant.stock})</span>`;
 
       return `
@@ -1063,7 +1063,7 @@ function renderCart() {
               </select>
             </div>
 
-            ${colorsList.length > 0 ? `
+            ${colorsList.length > 0  `
               <div style="display:flex; align-items:center; gap:6px;">
                 <label style="font-size:11.5px; font-weight:700; color:#475569;">Color:</label>
                 <select class="cart-color-select" style="padding:4px 8px; border-radius:6px; border:1px solid #cbd5e1; font-size:12px; font-weight:600; background:white; color:#0f172a;" onchange="updateCartItemColor(${id}, this.value)">
@@ -1078,7 +1078,7 @@ function renderCart() {
           </div>
 
           <!-- Bold Red Alert if chosen combination is not available in stock -->
-          ${isOOS ? `
+          ${isOOS  `
             <div class="cart-oos-alert" style="color:#b91c1c; font-weight:800; font-size:12px; background:#fef2f2; border:1.5px solid #ef4444; padding:8px 12px; border-radius:8px; display:flex; align-items:center; gap:6px; line-height:1.4;">
               <span style="font-size:15px;">⚠️</span>
               <span>Not Available in Stock — please choose another size or color</span>
@@ -1433,25 +1433,25 @@ $('#trackSubmitBtn').onclick = async () => {
           </div>
 
           <div class="track-steps">
-            <div class="track-step ${curStep >= 1 ? 'done' : ''}">
+            <div class="track-step ${${curStep >= 1 ? 'done' : ''}">
               <div class="step-dot">1</div>
               <span class="step-label">Placed</span>
             </div>
-            <div class="track-step ${curStep >= 2 ? 'done' : ''}">
+            <div class="track-step ${${curStep >= 2 ? 'done' : ''}">
               <div class="step-dot">2</div>
               <span class="step-label">Packed</span>
             </div>
-            <div class="track-step ${curStep >= 3 ? 'done' : ''}">
+            <div class="track-step ${${curStep >= 3 ? 'done' : ''}">
               <div class="step-dot">3</div>
               <span class="step-label">Shipped</span>
             </div>
-            <div class="track-step ${curStep >= 4 ? 'done' : ''}">
+            <div class="track-step ${${curStep >= 4 ? 'done' : ''}">
               <div class="step-dot">4</div>
               <span class="step-label">Delivered</span>
             </div>
           </div>
 
-          ${o.delivery_pin ? `
+          ${o.delivery_pin  `
             <div style="margin:14px 0 8px 0; padding:12px 14px; background:#ecfdf5; border:1.5px dashed #059669; border-radius:10px; text-align:center;">
               <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#047857; letter-spacing:0.5px;">Your 4-Digit Delivery Verification PIN</div>
               <div style="font-size:26px; font-weight:800; letter-spacing:6px; color:#065f46; margin:4px 0;">${esc(o.delivery_pin)}</div>
@@ -1478,15 +1478,15 @@ $('#checkout').onsubmit = async ev => {
 
   const items = Object.entries(cart).map(([id, c]) => {
     const colorLabel = c.color && c.color.toLowerCase() !== 'default' ? ` [${c.color}]` : '';
-    const variantLabel = c.size ? ` (${c.size})` : (c.variant ? ` (${c.variant})` : '');
+    const variantLabel = c.size ? ` (${c.size})` : (c.variant  ` (${c.variant})` : '');
     return { 
       id: +id, 
       qty: c.qty, 
       size: c.size || '',
       color: c.color || 'Default',
-      variant: c.variant || (c.size ? (c.size + (c.color && c.color !== 'Default' ? ' - ' + c.color : '')) : (c.p ? c.p.unit : 'Standard')),
-      name: (c.p ? c.p.name : `Product #${id}`) + colorLabel + variantLabel,
-      price: c.p ? c.p.price : 0
+      variant: c.variant || (c.size  (c.size + (c.color && c.color !== 'Default' ? ' - ' + c.color : '')) : (c.p  c.p.unit : 'Standard')),
+      name: (c.p  c.p.name : `Product #${id}`) + colorLabel + variantLabel,
+      price: c.p  c.p.price : 0
     };
   });
   if (!items.length) {
@@ -1544,7 +1544,7 @@ function showOrderSuccess(o) {
     <div><strong>Payable Amount:</strong> ${inr(o.total)}</div>
     <div><strong>Payment Method:</strong> CASH ON DELIVERY (COD) (${o.payment_status || 'Pending'})</div>
     <div><strong>Delivery ETA:</strong> ${o.eta ? `${o.eta.min}-${o.eta.max} Days (${esc(o.eta.label || '')})` : '3-5 Days'}</div>
-    ${o.delivery_pin ? `
+    ${o.delivery_pin  `
       <div style="margin:14px 0 10px 0; padding:12px; background:#ecfdf5; border:1.5px dashed #059669; border-radius:10px; text-align:center;">
         <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#047857; letter-spacing:0.5px;">Your 4-Digit Delivery Verification PIN</div>
         <div style="font-size:28px; font-weight:800; letter-spacing:6px; color:#065f46; margin:4px 0;">${esc(o.delivery_pin)}</div>
@@ -1652,9 +1652,9 @@ function setAuthAlert(msg, type='error') {
   if (!el) return;
   el.style.display = msg ? 'block' : 'none';
   el.textContent = msg || '';
-  el.style.background = type === 'success' ? '#ecfdf5' : (type === 'info' ? '#eff6ff' : '#fee2e2');
-  el.style.color = type === 'success' ? '#166534' : (type === 'info' ? '#1d4ed8' : '#ef4444');
-  el.style.border = '1px solid ' + (type === 'success' ? '#bbf7d0' : (type === 'info' ? '#bfdbfe' : '#fecaca'));
+  el.style.background = type === 'success' ? '#ecfdf5' : (type === 'info'  '#eff6ff' : '#fee2e2');
+  el.style.color = type === 'success' ? '#166534' : (type === 'info'  '#1d4ed8' : '#ef4444');
+  el.style.border = '1px solid ' + (type === 'success' ? '#bbf7d0' : (type === 'info'  '#bfdbfe' : '#fecaca'));
 }
 
 function showAuthPanel(panel) {
@@ -1694,7 +1694,7 @@ function updateCustomerAuthUI() {
   const statusEl = $('#customerAuthStatusText');
   if (!statusEl) return;
   if (customerUser && customerUser.name) {
-    statusEl.textContent = 'Hi, ' + customerUser.name.split(' ')[0] + ' ? My Account';
+    statusEl.textContent = 'Hi, ' + customerUser.name.split(' ')[0] + '  My Account';
   } else {
     statusEl.textContent = 'Sign Up / Login';
   }
@@ -1705,7 +1705,7 @@ $('#openCustomerAuthBtn')?.addEventListener('click', () => {
   if (customerUser && customerUser.name && customerToken) {
     showAuthPanel('account');
     $('#customerLoggedInName').textContent = 'Welcome, ' + customerUser.name;
-    $('#customerLoggedInPhone').textContent = `?? ${customerUser.phone || ''}${customerUser.email ? '  ?  ? ' + customerUser.email : ''}`;
+    $('#customerLoggedInPhone').textContent = ` ${customerUser.phone || ''}${customerUser.email ? '     ' + customerUser.email : ''}`;
     loadMyAccountDashboard();
   } else {
     showAuthPanel('login');
@@ -1759,7 +1759,7 @@ async function loadMyAccountDashboard() {
               <b style="color:#0f172a;">Order #${o.id}</b>
               <span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:800;">${esc(o.order_status || o.status || 'Placed')}</span>
             </div>
-            <div style="font-size:13px; color:#334155; margin-bottom:4px;"><strong>Total:</strong> ${inr(o.total)} (${esc(o.payment_method || 'COD')} ? ${esc(o.payment_status || 'Pending')})</div>
+            <div style="font-size:13px; color:#334155; margin-bottom:4px;"><strong>Total:</strong> ${inr(o.total)} (${esc(o.payment_method || 'COD')}  ${esc(o.payment_status || 'Pending')})</div>
             ${o.delivery_pin ? `<div style="font-size:12.5px; color:#047857; font-weight:800; background:#ecfdf5; display:inline-block; padding:4px 10px; border-radius:8px; border:1px dashed #10b981;">Delivery PIN: ${esc(o.delivery_pin)}</div>` : ''}
           </div>`).join('');
       }
@@ -1775,13 +1775,13 @@ async function loadMyAccountDashboard() {
             <div style="border:1.5px solid #cbd5e1; border-radius:14px; padding:14px; margin-bottom:12px; background:#fff;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
                 <b style="color:#2563eb; font-size:14.5px;">${esc(c.booking_code)}</b>
-                <span style="background:${isDone ? '#dcfce7' : (isApproved ? '#dbeafe' : '#fef3c7')}; color:${isDone ? '#15803d' : (isApproved ? '#1d4ed8' : '#b45309')}; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:800;">${esc(c.status)}</span>
+                <span style="background:${isDone ? '#dcfce7' : (isApproved  '#dbeafe' : '#fef3c7')}; color:${isDone ? '#15803d' : (isApproved  '#1d4ed8' : '#b45309')}; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:800;">${esc(c.status)}</span>
               </div>
               <div style="font-size:13.5px; font-weight:700; color:#0f172a;">${esc(c.service_type)} ? ${esc(c.preferred_country)}</div>
               <div style="font-size:12.5px; color:#475569; margin-top:4px;">Progress Stage: <strong>${esc(c.progress_stage || 'Application Received')}</strong> ? Paid: ?${c.fee_paid}</div>
               ${c.assigned_consultant_name ? `<div style="font-size:12.5px; color:#0b7a48; font-weight:700; margin-top:6px;">Assigned Consultant: ${esc(c.assigned_consultant_name)} (@${esc(c.assigned_consultant_username)})</div>` : `<div style="font-size:12px; color:#b45309; margin-top:6px;">Awaiting Dr. Mukul / Admin approval &amp; consultant assignment</div>`}
-              ${isDone ? `<div style="margin-top:8px; color:#15803d; font-weight:800; font-size:12.5px;">? Session Completed Successfully</div>` : ''}
-              ${isApproved ? `<div style="margin-top:10px;"><button type="button" onclick="openAccountConsultChat('${esc(c.booking_code)}', '${esc(c.phone)}')" style="background:#0b7a48; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">${isDone ? 'View Archived Chat' : 'Chat with Your Consultant'}</button></div>` : ''}
+              ${isDone ? `<div style="margin-top:8px; color:#15803d; font-weight:800; font-size:12.5px;"> Session Completed Successfully</div>` : ''}
+              ${isApproved ? `<div style="margin-top:10px;"><button type="button" onclick="openAccountConsultChat('${esc(c.booking_code)}', '${esc(c.phone)}')" style="background:#0b7a48; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">${${isDone ? 'View Archived Chat' : 'Chat with Your Consultant'}</button></div>` : ''}
             </div>`;
         }).join('');
       }
@@ -1820,7 +1820,7 @@ $('#customerLoginForm')?.addEventListener('submit', async (e) => {
     showToast(`Welcome back, ${customerUser.name}!`, 'success');
     showAuthPanel('account');
     $('#customerLoggedInName').textContent = 'Welcome, ' + customerUser.name;
-    $('#customerLoggedInPhone').textContent = `?? ${customerUser.phone || ''}${customerUser.email ? '  ?  ? ' + customerUser.email : ''}`;
+    $('#customerLoggedInPhone').textContent = ` ${customerUser.phone || ''}${customerUser.email ? '     ' + customerUser.email : ''}`;
     loadMyAccountDashboard();
   } catch (err) {
     setAuthAlert(err.message || 'Login failed');
@@ -1859,10 +1859,10 @@ $('#customerSignupForm')?.addEventListener('submit', async (e) => {
 
 async function verifySignupOtp(channel) {
   if (!signupSessionId) { setAuthAlert('Signup session missing. Please start again.'); return; }
-  const input = channel === 'email' ? $('#signupEmailOtpInput') : $('#signupPhoneOtpInput');
+  const input = channel === 'email'  $('#signupEmailOtpInput') : $('#signupPhoneOtpInput');
   const otp = (input.value || '').trim();
   if (!/^\d{6}$/.test(otp)) { setAuthAlert('Enter a valid 6-digit ' + channel + ' OTP.'); return; }
-  const btn = channel === 'email' ? $('#verifyEmailOtpBtn') : $('#verifyPhoneOtpBtn');
+  const btn = channel === 'email'  $('#verifyEmailOtpBtn') : $('#verifyPhoneOtpBtn');
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Verifying...';
   try {
     const res = await api('/api/auth/signup/verify-' + channel + '-otp', {
@@ -1885,7 +1885,7 @@ async function resendSignupOtp(channel) {
   setAuthAlert('');
   try {
     const res = await api('/api/auth/signup/resend-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ signup_session_id: signupSessionId, channel }) });
-    const hintEl = channel === 'email' ? $('#signupEmailDevHint') : $('#signupPhoneDevHint');
+    const hintEl = channel === 'email'  $('#signupEmailDevHint') : $('#signupPhoneDevHint');
     if (res.dev) { hintEl.style.display='block'; hintEl.textContent = 'Dev mode: ' + (res.message || 'OTP logged on server console.'); }
     setAuthAlert('A new ' + channel + ' OTP was sent.', 'success');
   } catch (err) { setAuthAlert(err.message || 'Could not resend OTP'); }
@@ -1906,7 +1906,7 @@ $('#completeSignupBtn')?.addEventListener('click', async () => {
     showToast(`Account created! Welcome, ${customerUser.name}`, 'success');
     showAuthPanel('account');
     $('#customerLoggedInName').textContent = 'Welcome, ' + customerUser.name;
-    $('#customerLoggedInPhone').textContent = `?? ${customerUser.phone || ''}${customerUser.email ? '  ?  ? ' + customerUser.email : ''}`;
+    $('#customerLoggedInPhone').textContent = ` ${customerUser.phone || ''}${customerUser.email ? '     ' + customerUser.email : ''}`;
     loadMyAccountDashboard();
   } catch (err) {
     setAuthAlert(err.message || 'Could not create account');
@@ -2170,7 +2170,7 @@ function renderConsultTrackerCard(c, messages, startPolling = false) {
           <span style="background:#eff6ff; color:#1d4ed8; font-weight:800; padding:4px 10px; border-radius:8px; font-size:13px;">${esc(c.booking_code)}</span>
           <strong style="font-size:17px; margin-left:8px; color:#0f172a;">${esc(c.full_name)}</strong>
         </div>
-        <span style="background:${isDone ? '#dcfce7' : (isApproved ? '#dbeafe' : '#fef3c7')}; color:${isDone ? '#15803d' : (isApproved ? '#1d4ed8' : '#b45309')}; font-weight:800; padding:5px 12px; border-radius:99px; font-size:12.5px;">
+        <span style="background:${isDone ? '#dcfce7' : (isApproved  '#dbeafe' : '#fef3c7')}; color:${isDone ? '#15803d' : (isApproved  '#1d4ed8' : '#b45309')}; font-weight:800; padding:5px 12px; border-radius:99px; font-size:12.5px;">
           ${esc(c.status)}
         </span>
       </div>
@@ -2181,34 +2181,31 @@ function renderConsultTrackerCard(c, messages, startPolling = false) {
 
       <div class="tracker-steps">
         ${stepsOrder.map((stLabel, idx) => `
-          <div class="t-step ${idx <= curIdx ? 'done' : ''}">${idx <= curIdx ? '✓ ' : ''}${stLabel}</div>
+          <div class="t-step ${${idx <= curIdx ? 'done' : ''}">${${idx <= curIdx ? '✓ ' : ''}${stLabel}</div>
         `).join('')}
       </div>
 
-      ${isApproved ? `
+      ${isApproved  `
         <div style="background:#ecfdf5; border:1px solid #86efac; border-radius:12px; padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
             <div style="font-size:11.5px; font-weight:800; color:#047857; text-transform:uppercase;">Assigned Consultant</div>
             <div style="font-size:15px; font-weight:800; color:#064e3b;">${esc(c.assigned_consultant_name || 'Dr. Mukul')} (@${esc(c.assigned_consultant_username || 'drmukul')})</div>
           </div>
-          ${isDone ? '<span style="background:#15803d; color:#fff; padding:6px 14px; border-radius:99px; font-size:12.5px; font-weight:800;">✓ Session Completed Successfully</span>' : ''}
+          ${${isDone ? '<span style="background:#15803d; color:#fff; padding:6px 14px; border-radius:99px; font-size:12.5px; font-weight:800;">✓ Session Completed Successfully</span>' : ''}
         </div>
 
         <div class="student-chat-wrap">
           <div class="student-chat-head">
             <span>💬 Chat with Your Consultant (${esc(c.assigned_consultant_name || 'Consultant')})</span>
-            <span style="font-size:11px; opacity:0.8;">${isDone ? 'Session Locked' : 'Live Updates (4s)'}</span>
+            <span style="font-size:11px; opacity:0.8;">${${isDone ? 'Session Locked' : 'Live Updates (4s)'}</span>
           </div>
           <div id="studentChatList" class="student-chat-list"></div>
-          ${isDone
-            ? `<div style="background:#dcfce7; color:#166534; padding:12px; text-align:center; font-weight:800; font-size:13px;">✓ Session Completed Successfully — New messages are locked.</div>`
-            : `
+          ${isDone ? `<div style="background:#dcfce7; color:#166534; padding:12px; text-align:center; font-weight:800; font-size:13px;">✓ Session Completed Successfully — New messages are locked.</div>` : `
               <form id="studentChatForm" class="student-chat-form">
                 <input type="text" id="studentChatInput" placeholder="Ask your consultant about universities, documents, or visa..." required autocomplete="off">
                 <button type="submit" style="background:#0b7a48; color:#fff; border:none; padding:9px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Send</button>
               </form>
-            `
-          }
+            `}
         </div>
       ` : `
         <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:14px; color:#92400e; font-size:13.5px; font-weight:600;">
@@ -2262,9 +2259,9 @@ function renderStudentChatMessages(msgs) {
   const atBottom = listEl.scrollHeight - listEl.scrollTop <= listEl.clientHeight + 40;
   listEl.innerHTML = msgs.map(m => {
     const isMe = m.sender_role === 'student';
-    const time = m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    const time = m.created_at  new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
     return `
-      <div class="sc-bubble ${isMe ? 'me' : 'them'}">
+      <div class="sc-bubble ${${isMe ? 'me' : 'them'}">
         <div style="font-size:10.5px; opacity:0.8; font-weight:700; margin-bottom:2px;">${esc(m.sender_name)} • ${esc(time)}</div>
         <div>${esc(m.message)}</div>
       </div>

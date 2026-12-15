@@ -46,7 +46,7 @@
             <div class="cat-icon">${cat.icon || '🛍️'}</div>
             <div>
               <div class="cat-name">${cat.name}</div>
-              <div class="cat-count">${(cat.subs && cat.subs.length)  cat.subs.length + ' Subcategories' : 'View Products →'}</div>
+              <div class="cat-count">${(cat.subs && cat.subs.length) ? cat.subs.length + ' Subcategories' : 'View Products ?'}</div>
             </div>
           </a>
         `).join('');

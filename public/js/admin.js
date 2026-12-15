@@ -231,6 +231,11 @@ function setupEventListeners() {
   // Refresh orders
   $('#refreshOrdersBtn')?.addEventListener('click', loadOrders);
 
+  // Consultancy tab listeners
+  $('#refreshConsultancyBtn')?.addEventListener('click', loadConsultancySummary);
+  $('#consultSettingsForm')?.addEventListener('submit', handleSaveConsultancySettings);
+  $('#addConsultantForm')?.addEventListener('submit', handleAddConsultant);
+
   // Add product modal controls
   $('#openAddProductBtn')?.addEventListener('click', () => {
     $('#addProductForm')?.reset();
@@ -247,11 +252,9 @@ function setupEventListeners() {
   });
   $('#addProductForm')?.addEventListener('submit', handleAddProduct);
   $('#newProdCategory')?.addEventListener('change', (e) => handleCategoryChange(e.target.value));
-  $('#addVariantRowBtn')?.addEventListener('click', () => renderVariantRow('', 10));
+  $('#addVariantRowBtn')?.addEventListener('click', () => renderVariantRow('', 'Default', 10));
   setupPresetButtons();
   setupColorChipButtons();
-  $('#newProdCategory')?.addEventListener('change', (e) => handleCategoryChange(e.target.value));
-  $('#addVariantRowBtn')?.addEventListener('click', () => renderVariantRow('', 10));
 
   // Add offer modal controls
   $('#openAddOfferBtn')?.addEventListener('click', () => {
@@ -335,6 +338,7 @@ async function handleLogin(e) {
 // Load All Dashboard Data
 async function loadDashboardData() {
   loadOrders();
+  loadConsultancySummary();
   loadOffers();
   loadThemes();
   loadProducts();
@@ -776,3 +780,250 @@ async function handleSaveSettings(e) {
 function escapeHtml(str) {
   return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+// ============================================================
+// 7. CONSULTANCY & IMMIGRATION MANAGEMENT
+// ============================================================
+let allConsultants = [];
+let allConsultations = [];
+
+async function loadConsultancySummary() {
+  try {
+    const data = await adminApi('/api/admin/consultancy/summary');
+    allConsultants = data.consultants || [];
+    allConsultations = data.consultations || [];
+
+    // Update badge
+    const badge = $('#consultancyBadge');
+    const pendingCount = Number(data.pendingCount || 0);
+    if (badge) {
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    // Fill fees & email inputs
+    if (data.fees) {
+      if ($('#cfgUgFee')) $('#cfgUgFee').value = data.fees.ug_fee ?? 1499;
+      if ($('#cfgPgFee')) $('#cfgPgFee').value = data.fees.pg_fee ?? 1999;
+      if ($('#cfgTouristFee')) $('#cfgTouristFee').value = data.fees.tourist_fee ?? 999;
+      if ($('#cfgConsultEmail')) $('#cfgConsultEmail').value = data.fees.inquiry_email || 'consult@aashvihub.com';
+      if ($('#cfgConsultUpi')) $('#cfgConsultUpi').value = data.fees.upi_id || 'aashvihub@upi';
+    }
+
+    renderConsultantsTable();
+    renderConsultationsTable();
+  } catch (e) {
+    console.error('Error loading consultancy summary:', e);
+  }
+}
+
+function renderConsultantsTable() {
+  const tbody = $('#consultantsTableBody');
+  if (!tbody) return;
+  if (!allConsultants.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No consultants yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = allConsultants.map(c => `
+    <tr>
+      <td><b>${escapeHtml(c.name)}</b></td>
+      <td><code>@${escapeHtml(c.username)}</code></td>
+      <td style="font-size:12px;">${escapeHtml(c.specialty || 'Consultant')}</td>
+      <td>
+        ${c.username === 'drmukul'
+          ? '<span class="badge-status">Chief Consultant</span>'
+          : `<button class="btn btn-danger btn-sm" onclick="deleteConsultantAccount(${c.id})">Remove</button>`
+        }
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderConsultationsTable() {
+  const tbody = $('#consultationsTableBody');
+  if (!tbody) return;
+  if (!allConsultations.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:28px; color:var(--text-muted);">No student consultancy bookings yet.</td></tr>';
+    return;
+  }
+
+  const stages = [
+    'Application Received',
+    'Document Review',
+    'University Shortlisted',
+    'Application Submitted',
+    'Visa Filing',
+    'Pre-Departure Guidance',
+    'Session Done'
+  ];
+
+  tbody.innerHTML = allConsultations.map(b => {
+    const isPending = b.status === 'Pending Approval';
+    const isDone = b.status === 'Session Done';
+    const statusBg = isDone ? '#dcfce7' : (isPending ? '#fef3c7' : '#dbeafe');
+    const statusClr = isDone ? '#15803d' : (isPending ? '#b45309' : '#1d4ed8');
+
+    const consultantOpts = allConsultants.map(c => `
+      <option value="${c.id}" ${String(b.assigned_consultant_id) === String(c.id) ? 'selected' : ''}>
+        ${escapeHtml(c.name)} (@${escapeHtml(c.username)})
+      </option>
+    `).join('');
+
+    const stageOpts = stages.map(s => `
+      <option value="${escapeHtml(s)}" ${b.progress_stage === s ? 'selected' : ''}>${escapeHtml(s)}</option>
+    `).join('');
+
+    return `
+      <tr>
+        <td>
+          <b style="color:#2563eb;">${escapeHtml(b.booking_code)}</b><br>
+          <small style="color:var(--text-muted);">${b.created_at ? new Date(b.created_at).toLocaleDateString() : ''}</small>
+        </td>
+        <td>
+          <b>${escapeHtml(b.full_name)}</b> ${b.age ? `(${escapeHtml(b.age)} yrs)` : ''}<br>
+          <small>📞 ${escapeHtml(b.phone)}</small><br>
+          <small>✉️ ${escapeHtml(b.email || '—')}</small><br>
+          <small style="color:var(--text-muted);">📍 ${escapeHtml(b.city_state || '—')}</small>
+        </td>
+        <td>
+          <b>🌍 ${escapeHtml(b.preferred_country || '—')}</b><br>
+          <small>🎓 ${escapeHtml(b.highest_qualification || '—')}</small><br>
+          <small>📊 ${escapeHtml(b.score_cgpa || '—')} (${escapeHtml(b.passing_year || '—')})</small>
+        </td>
+        <td>
+          <b>${escapeHtml(b.service_type)}</b><br>
+          <span style="color:#059669; font-weight:800;">₹${b.fee_paid} (${escapeHtml(b.payment_status)})</span><br>
+          <small style="color:var(--text-muted);">Ref: ${escapeHtml(b.payment_ref || 'N/A')}</small>
+        </td>
+        <td>
+          <span class="badge-status" style="background:${statusBg}; color:${statusClr}; margin-bottom:6px; display:inline-block;">${escapeHtml(b.status)}</span><br>
+          <select id="stageSel_${b.id}" class="status-select" onchange="updateBookingStage(${b.id}, this.value)" style="font-size:12px;">
+            ${stageOpts}
+          </select>
+        </td>
+        <td>
+          <div style="display:flex; flex-direction:column; gap:6px; min-width:190px;">
+            <select id="assignSel_${b.id}" class="status-select" style="font-size:12px;">
+              <option value="">-- Select Consultant --</option>
+              ${consultantOpts}
+            </select>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="approveAndAssignBooking(${b.id})">
+                ${b.assigned_consultant_id ? 'Reassign' : '✓ Approve & Assign'}
+              </button>
+              ${!isDone
+                ? `<button class="btn btn-secondary btn-sm" onclick="markConsultationDone(${b.id})">Mark Done</button>`
+                : `<span style="font-size:11.5px; color:#15803d; font-weight:800;">✓ Completed</span>`
+              }
+            </div>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function handleSaveConsultancySettings(e) {
+  e.preventDefault();
+  try {
+    await adminApi('/api/admin/consultancy/settings', {
+      method: 'POST',
+      body: JSON.stringify({
+        ug_fee: $('#cfgUgFee').value,
+        pg_fee: $('#cfgPgFee').value,
+        tourist_fee: $('#cfgTouristFee').value,
+        inquiry_email: $('#cfgConsultEmail').value.trim(),
+        upi_id: $('#cfgConsultUpi').value.trim()
+      })
+    });
+    const msg = $('#consultCfgSavedMsg');
+    if (msg) {
+      msg.style.display = 'inline';
+      setTimeout(() => { msg.style.display = 'none'; }, 2500);
+    }
+  } catch (err) {
+    alert('Failed to save consultancy settings: ' + err.message);
+  }
+}
+
+async function handleAddConsultant(e) {
+  e.preventDefault();
+  try {
+    await adminApi('/api/admin/consultants', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: $('#newConsultName').value.trim(),
+        username: $('#newConsultUsername').value.trim(),
+        password: $('#newConsultPassword').value,
+        specialty: $('#newConsultSpecialty').value.trim()
+      })
+    });
+    $('#addConsultantForm').reset();
+    alert('✓ Consultant account created! They can now log in at /consult');
+    loadConsultancySummary();
+  } catch (err) {
+    alert('Error adding consultant: ' + err.message);
+  }
+}
+
+window.deleteConsultantAccount = async function(id) {
+  if (!confirm('Remove this consultant account?')) return;
+  try {
+    await adminApi(`/api/admin/consultants/${id}`, { method: 'DELETE' });
+    loadConsultancySummary();
+  } catch (err) {
+    alert(err.message);
+  }
+};
+
+window.approveAndAssignBooking = async function(id) {
+  const sel = $(`#assignSel_${id}`);
+  const consultantId = sel ? sel.value : '';
+  if (!consultantId) {
+    alert('Please select Dr. Mukul or another consultant first.');
+    return;
+  }
+  const stageSel = $(`#stageSel_${id}`);
+  const currentStage = stageSel && stageSel.value !== 'Application Received' ? stageSel.value : 'Document Review';
+  try {
+    await adminApi(`/api/admin/consultations/${id}/assign`, {
+      method: 'PATCH',
+      body: JSON.stringify({ consultant_id: consultantId, progress_stage: currentStage })
+    });
+    loadConsultancySummary();
+  } catch (err) {
+    alert('Assignment failed: ' + err.message);
+  }
+};
+
+window.updateBookingStage = async function(id, stage) {
+  try {
+    await adminApi(`/api/admin/consultations/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        progress_stage: stage,
+        status: stage === 'Session Done' ? 'Session Done' : 'In Progress'
+      })
+    });
+    loadConsultancySummary();
+  } catch (err) {
+    alert(err.message);
+  }
+};
+
+window.markConsultationDone = async function(id) {
+  if (!confirm('Mark this student consultation as Session Done?')) return;
+  try {
+    await adminApi(`/api/admin/consultations/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'Session Done', progress_stage: 'Session Done' })
+    });
+    loadConsultancySummary();
+  } catch (err) {
+    alert(err.message);
+  }
+};

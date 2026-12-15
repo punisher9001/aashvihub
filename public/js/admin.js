@@ -572,8 +572,8 @@ async function loadProducts() {
 
     tbody.innerHTML = allAdminProducts.map(p => {
       const variantsSummary = Array.isArray(p.variants) && p.variants.length > 0
-         p.variants.map(v => `${v.name}: ${v.stock}`).join(', ')
-        ? `Stock: ${p.stock}` : '';
+        ? p.variants.map(v => `${v.name}: ${v.stock}`).join(', ')
+        : `Stock: ${p.stock}`;
 
       return `
         <tr>

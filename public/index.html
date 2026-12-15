@@ -2,201 +2,543 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Aashvihub ? Study | Travel | Explore & Store</title>
-  <meta name="description" content="Aashvihub ? Study Abroad (UG & PG), Immigration, Visa Consultancy & Quick-Commerce Store across India.">
-
-  <!-- Google Fonts -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FFF0F5">
+  <title>Aashvi Hub - Study | Travel | Explore &amp; Store</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css?v=12">
 </head>
 <body data-theme="default">
   <div id="fx" aria-hidden="true"></div>
-
-  <!-- Announcement & Festive Banner -->
   <div id="banner" class="banner" hidden></div>
 
-  <!-- Top Support Bar -->
   <div class="top-bar">
     <div class="top-bar-inner">
       <div class="top-bar-left">
-        <span class="top-highlight">? All-India Express Delivery ? 100% Genuine Quality</span>
+        <span class="badge-pill">✦ Aashvi Hub Verified</span>
+        <span class="sep">|</span>
+        <span class="top-highlight" data-i18n="top_managed">Quality Verified</span>
+        <span class="sep">|</span>
+        <span class="top-highlight" data-i18n="top_owner">Curated &amp; Hand-Picked Essentials</span>
+        <span class="sep">|</span>
+        <span class="top-highlight" data-i18n="top_delivery">All-India Express Delivery</span>
       </div>
       <div class="top-bar-right">
-        <button id="openTrackBtn" class="top-btn-track">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-          <span data-t="trackOrder">Track Order</span>
-        </button>
-        <button id="openCustomerAuthBtn" class="top-btn-track" style="background:rgba(255,255,255,0.14); border-radius:20px; padding:4px 12px;">
-          <span>??</span> My Wishlist (<span id="wishlistModalCount">0</span>)
-        </h3>
-        <button id="closeWishlistBtn" style="background:none; border:none; font-size:22px; cursor:pointer; color:#64748b;">?</button>
-      </div>
-      <div id="wishlistItemsList" style="padding:20px; overflow-y:auto; flex:1;">
-        <!-- Injected via app.js?v=12 -->
+        <span class="top-highlight" id="onlineLbl">● Online</span>
+        <a class="top-link whatsapp-top" href="https://wa.me/919999999999" target="_blank" rel="noopener">💬 Support</a>
+        <button class="top-btn-track" id="openTrackBtn" type="button">📦 <span data-i18n="trackOrder">Track Order</span></button>
+        <button class="top-btn-track" id="openCustomerAuthBtn" type="button">👤 My Account</button>
+        <a class="top-link admin-top" href="/admin.html">Admin</a>
       </div>
     </div>
   </div>
 
-  <!-- Customer Auth & My Account Modal (Persistent Supabase Sign Up / Login) -->
-  <div id="customerAuthModal" class="modal-backdrop" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:10050; justify-content:center; align-items:center; padding:16px;">
-    <div style="background:white; border-radius:18px; max-width:700px; width:100%; max-height:90vh; overflow-y:auto; padding:26px; box-shadow:0 20px 45px rgba(0,0,0,0.28);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
-        <h3 id="authModalTitle" style="margin:0; font-family:'Outfit', sans-serif; font-size:21px;">Customer Login</h3>
-        <button id="closeCustomerAuthBtn" style="background:#f1f5f9; border:none; border-radius:50%; width:32px; height:32px; font-size:18px; cursor:pointer; color:#475569;">?</button>
+  <header class="main-header">
+    <div class="header-inner">
+      <button class="brand-group" id="logoBtn" type="button" aria-label="Aashvi Hub home">
+        <span class="brand-emblem"><span class="emblem-icon">🌸</span></span>
+        <span class="brand-text">
+          <span class="logo-title" id="logo">Aashvi Hub</span>
+          <span class="logo-subtitle">Study • Travel • Store</span>
+        </span>
+      </button>
+
+      <button class="location-pill" id="locationPill" type="button">
+        <span class="loc-icon">📍</span>
+        <span class="loc-text">
+          <span class="loc-label" id="locLabel">Deliver to: India</span>
+          <span class="loc-val" id="locVal">Set pincode</span>
+        </span>
+        <span class="loc-edit-btn">Edit</span>
+      </button>
+
+      <div class="search-box">
+        <span class="search-icon">🔎</span>
+        <input class="search-input" id="search" type="search" autocomplete="off" placeholder="Search foods, masale, clothes, electric parts, vegetables..." data-i18n-placeholder="search">
+        <button class="clear-search" id="clearSearch" type="button" hidden aria-label="Clear search">×</button>
       </div>
 
-      <div id="customerAuthAlert" style="display:none; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:14px; background:#fee2e2; color:#ef4444; font-weight:600;"></div>
+      <div class="header-actions">
+        <div class="lang-selector">
+          <span>🌐</span>
+          <select id="lang" aria-label="Language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="mr">मराठी</option>
+            <option value="gu">ગુજરાતી</option>
+          </select>
+        </div>
+        <button class="top-btn-track" id="openWishlistBtn" type="button">♥ Wishlist <span id="wishlistCount">0</span></button>
+        <button class="cartbtn" id="cartBtn" type="button">
+          <span class="cart-icon-wrap">🛒<span class="cart-badge" id="cartCount">0</span></span>
+          <span class="cart-text">My Cart<span class="cart-sub" id="cartTotalHeader">₹0</span></span>
+        </button>
+      </div>
+    </div>
 
-      <!-- Logged-In My Account Dashboard -->
-      <div id="customerLoggedInView" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:14px 16px; margin-bottom:16px;">
+    <div class="eta" id="eta">⚡ All-India express delivery • Free delivery on orders above ₹499</div>
+
+    <div class="mode-switch-pill" role="tablist" aria-label="Portal mode">
+      <button class="mode-pill-btn active" data-mode="gateway" type="button">🏠 Home</button>
+      <button class="mode-pill-btn" data-mode="consultancy" type="button">🎓 Consultancy</button>
+      <button class="mode-pill-btn" data-mode="home" type="button">🛍️ Store</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="gatewayView">
+      <div class="gateway-hero">
+        <div class="gateway-inner">
+          <span class="gateway-badge">🌸 Welcome to Aashvi Hub</span>
+          <h1 class="gateway-title">Study guidance, travel help &amp; everyday essentials — all in one place.</h1>
+          <p class="gateway-sub">Choose a trusted consultancy session or explore hand-picked store products with all-India delivery.</p>
+          <div class="gateway-cta-row">
+            <button class="gw-btn gw-btn-primary" id="gwBookConsultBtn" type="button">🎓 Book Consultancy</button>
+            <button class="gw-btn gw-btn-store" id="gwExploreStoreBtn" type="button">🛍️ Explore Store</button>
+            <button class="gw-btn gw-btn-outline" id="gwTrackConsultBtn" type="button">📚 Track My Session</button>
+          </div>
+          <div class="gw-destinations-bar">
+            <span class="gw-dest-label">Trusted across</span>
+            <span class="gw-dest-chip">Maharashtra</span>
+            <span class="gw-dest-chip">Karnataka</span>
+            <span class="gw-dest-chip">Gujarat</span>
+            <span class="gw-dest-chip">Delhi NCR</span>
+            <span class="gw-dest-chip">Tamil Nadu</span>
+          </div>
+          <div class="gw-highlights-grid">
+            <div class="gw-card"><span class="gw-card-icon">✅</span><b>Verified Guidance</b><small>Real consultants, clear process</small></div>
+            <div class="gw-card"><span class="gw-card-icon">🚚</span><b>Express Delivery</b><small>Pan-India dispatch support</small></div>
+            <div class="gw-card"><span class="gw-card-icon">🔒</span><b>Secure Booking</b><small>Track every step easily</small></div>
+          </div>
+          <div class="gw-steps-card">
+            <div class="gw-steps-head">How Aashvi Hub works</div>
+            <div class="gw-steps-grid">
+              <div class="gw-step-item"><span class="step-dot">1</span><span class="step-label">Choose a service</span></div>
+              <div class="gw-step-item"><span class="step-dot">2</span><span class="step-label">Book or shop</span></div>
+              <div class="gw-step-item"><span class="step-dot">3</span><span class="step-label">Track &amp; enjoy</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="consultancyView" hidden>
+      <div class="consult-portal-wrap">
+        <div class="consult-hero-card">
           <div>
-            <h4 id="customerLoggedInName" style="font-size:17px; margin:0 0 3px 0; color:#0f172a;">Welcome!</h4>
-            <p id="customerLoggedInPhone" style="color:#475569; font-size:13px; margin:0;"></p>
+            <span class="consult-kicker">🎓 Consultancy Desk</span>
+            <h2>Study, career &amp; travel guidance</h2>
+            <p>Book a verified session, pay securely, and track progress from one place.</p>
+            <div class="consult-hero-actions">
+              <button class="btn btn-primary btn-select-service" id="openBookingFormBtn" type="button">Book a Session</button>
+              <button class="btn btn-outline btn-doc-call" id="jumpToTrackerBtn" type="button">Track Booking</button>
+            </div>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button id="refreshMyAccountBtn" style="background:#fff; color:#0b7a48; border:1px solid #86efac; padding:7px 14px; border-radius:8px; font-weight:700; cursor:pointer; font-size:12.5px;">? Refresh</button>
-            <button id="customerLogoutBtn" style="background:#ef4444; color:white; border:none; padding:7px 16px; border-radius:8px; font-weight:700; cursor:pointer; font-size:12.5px;">Logout</button>
+          <div class="doctor-profile-section">
+            <div class="doctor-avatar-wrap"><span class="doctor-avatar">🎓</span></div>
+            <div class="doctor-info">
+              <span class="doctor-verified-tag">✓ Verified Consultant</span>
+              <div class="doctor-name">Aashvi Guidance Team</div>
+              <div class="doctor-desc">UG, PG, Tourist &amp; study-plan support</div>
+              <div class="doctor-contact-actions">
+                <a class="btn btn-doc-wa" href="https://wa.me/919999999999" target="_blank" rel="noopener">💬 Chat</a>
+                <a class="btn btn-doc-call" href="tel:+919999999999">📞 Call</a>
+              </div>
+            </div>
           </div>
         </div>
 
+        <div class="consult-info-band">
+          <span>UG Guidance <b id="feeDisplayUg">₹1,499</b></span>
+          <span>PG / Masters <b id="feeDisplayPg">₹1,999</b></span>
+          <span>Tourist / Travel <b id="feeDisplayTourist">₹999</b></span>
+          <span>Email <a id="consultEmailLink" href="mailto:consult@aashvihub.com">consult@aashvihub.com</a></span>
+        </div>
+
+        <div class="consult-services-grid">
+          <button class="consult-service-card" type="button" onclick="selectServiceAndBook('Under Graduate Guidance')">
+            <span class="gw-card-icon">🎓</span><b>UG Guidance</b><small>Course, college &amp; application planning</small>
+          </button>
+          <button class="consult-service-card" type="button" onclick="selectServiceAndBook('Post Graduate & Masters')">
+            <span class="gw-card-icon">🎯</span><b>PG / Masters</b><small>Entrance, composition &amp; career map</small>
+          </button>
+          <button class="consult-service-card" type="button" onclick="selectServiceAndBook('Tourist / Travel Guidance')">
+            <span class="gw-card-icon">🧳</span><b>Tourist / Travel</b><small>Itinerary, study travel &amp; documents</small>
+          </button>
+        </div>
+
+        <div class="consult-card-panel" id="consultBookingSection">
+          <h3>Book a consultation</h3>
+          <p class="consult-email-pill">Inquiries: <span id="consultInquiryEmailDisplay">consult@aashvihub.com</span></p>
+          <form id="consultBookingForm" class="consult-form-grid">
+            <input class="form-input" id="cbFullName" placeholder="Full name" required>
+            <input class="form-input" id="cbAge" type="number" min="1" max="100" placeholder="Age" required>
+            <input class="form-input" id="cbPhone" inputmode="numeric" maxlength="10" placeholder="Mobile number" required>
+            <input class="form-input" id="cbEmail" type="email" placeholder="Email address" required>
+            <input class="form-input" id="cbCityState" placeholder="City &amp; state" required>
+            <input class="form-input" id="cbQualification" placeholder="Qualification" required>
+            <input class="form-input" id="cbScore" placeholder="Last score / percentage" required>
+            <input class="form-input" id="cbPassingYear" placeholder="Passing year" required>
+            <select class="form-input" id="cbCountry" required>
+              <option value="India">India</option>
+              <option value="Other">Other country</option>
+            </select>
+            <select class="form-input" id="cbServiceType" required>
+              <option value="Under Graduate Guidance">Under Graduate Guidance</option>
+              <option value="Post Graduate & Masters">Post Graduate &amp; Masters</option>
+              <option value="Tourist / Travel Guidance">Tourist / Travel Guidance</option>
+            </select>
+            <input class="form-input" id="cbPaymentRef" placeholder="Payment reference (optional)">
+            <div class="cf-payment-box">
+              <div class="cf-pay-left">Payable amount <b id="bookingDynamicFee">₹1,499</b> / <b id="payBoxAmount">₹1,499</b></div>
+              <div class="cf-pay-right">UPI: <b id="consultUpiDisplay">aashvihub@upi</b></div>
+            </div>
+            <button class="btn btn-primary" id="cbSubmitBtn" type="submit">Confirm Booking</button>
+          </form>
+          <div class="consult-booking-msg" id="consultBookingMsg"></div>
+          <div class="consult-success-banner" id="consultSuccessBanner" hidden>✓ Booking confirmed. Use the tracking section below for updates.</div>
+        </div>
+
+        <div class="consult-card-panel" id="consultTrackSection">
+          <h3>Track your consultation</h3>
+          <form id="consultTrackForm" class="track-input-group">
+            <input class="form-input" id="ctCodeInput" placeholder="Booking code">
+            <input class="form-input" id="ctPhoneInput" inputmode="numeric" maxlength="10" placeholder="Mobile number">
+            <button class="btn btn-primary btn-track-submit" type="submit">Track</button>
+          </form>
+          <div id="consultTrackerResult" class="track-results-area"></div>
+          <div class="student-chat-wrap">
+            <div class="student-chat-head">Session chat</div>
+            <div class="student-chat-list" id="studentChatList"></div>
+            <form class="student-chat-form" id="studentChatForm">
+              <input id="studentChatInput" placeholder="Type your message..." autocomplete="off">
+              <button class="btn btn-primary" type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="homeView" hidden>
+      <div class="hero-section">
+        <div class="hero-container">
+          <div class="hero-content">
+            <span class="hero-tag" data-i18n="hero_badge">100% Quality Guaranteed</span>
+            <h1 class="hero-title" data-i18n="hero_title">Foods, Authentic Masale, Clothes, Electric Parts &amp; Fresh Veggies</h1>
+            <p class="hero-desc" data-i18n="hero_desc">Handmade snacks, freshly blended spices, stylish apparel, reliable electrical fittings, and farm-fresh vegetables dispatched with care across India.</p>
+            <div class="hero-actions">
+              <button class="btn-hero-primary" id="heroExploreBtn" type="button" onclick="document.getElementById('search').focus()">Explore Products</button>
+              <a class="btn-hero-secondary" href="https://wa.me/919999999999" target="_blank" rel="noopener">Customer Support</a>
+            </div>
+            <div class="hero-trust-grid">
+              <div class="trust-card"><span class="trust-icon">✓</span><b data-i18n="trust_tested">Inspected Quality</b></div>
+              <div class="trust-card"><span class="trust-icon">⚡</span><b data-i18n="trust_dispatch">Swift Dispatch</b></div>
+              <div class="trust-card"><span class="trust-icon">🚚</span><b data-i18n="trust_free_del">Free Delivery (₹499+)</b></div>
+              <div class="trust-card"><span class="trust-icon">💎</span><b data-i18n="trust_genuine">100% Genuine</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cats-section">
+        <h2 class="section-title-wrap">Explore Categories</h2>
+        <div class="cat-grid" id="cats"></div>
+      </div>
+
+      <div class="products-header">
+        <div class="section-header">
+          <h2>Products for you</h2>
+          <span class="count-badge" id="productCountBadge">0 products</span>
+        </div>
+        <div class="filters-toolbar">
+          <div class="filter-group-sort">
+            <span class="filter-label" data-i18n="filter_sort">Sort By</span>
+            <select class="filter-select" id="sortSelect">
+              <option value="featured" data-i18n="sort_featured">Featured</option>
+              <option value="low_high" data-i18n="sort_low_high">Price: Low to High</option>
+              <option value="high_low" data-i18n="sort_high_low">Price: High to Low</option>
+              <option value="discount" data-i18n="sort_discount">Biggest Discount</option>
+            </select>
+          </div>
+          <div class="filter-group-price" id="priceChips">
+            <button class="price-chip on" data-price="all" data-t="filter_all" type="button">All</button>
+            <button class="price-chip" data-price="under100" data-t="price_under_100" type="button">Under ₹100</button>
+            <button class="price-chip" data-price="100_300" data-t="price_100_300" type="button">₹100 - ₹300</button>
+            <button class="price-chip" data-price="300_500" data-t="price_300_500" type="button">₹300 - ₹500</button>
+            <button class="price-chip" data-price="above500" data-t="price_above_500" type="button">Above ₹500</button>
+          </div>
+          <div class="filter-group-actions">
+            <label class="stock-toggle"><input id="stockOnly" type="checkbox"> In stock only</label>
+            <button class="btn-reset-filters" id="resetFiltersBtn" type="button">Reset Filters</button>
+          </div>
+        </div>
+        <div class="empty-state" id="emptyGrid" hidden>
+          <div class="empty-icon">🔎</div>
+          <h3>No products found</h3>
+          <button class="btn-pill" id="resetSearchBtn" type="button">Clear search &amp; filters</button>
+        </div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <section id="categoryView" hidden>
+      <div class="category-layout-container">
+        <button class="btn-back-home" id="catBackToHomeBtn" type="button">← Back to Store</button>
+        <div class="cat-quick-switcher" id="catQuickSwitcher"></div>
+        <div class="category-active-header" id="catSectionHeader">
+          <span class="cat-view-icon" id="catViewIcon">🧺</span>
+          <h2 class="cat-view-title" id="catViewTitle">Category</h2>
+          <span class="cat-view-count" id="catViewCountBadge">0 products</span>
+        </div>
+        <div class="subs-header"><span class="subs-header-label">Subcategories</span></div>
+        <div class="subs" id="subs"></div>
+        <div class="category-products-header-bar">
+          <span class="cat-view-title">Products</span>
+          <span class="cat-view-count" id="catProductsBadge">0 products</span>
+        </div>
+        <div class="empty-state" id="catEmptyGrid" hidden><div class="empty-icon">🧺</div><h3>No products in this section</h3></div>
+        <div class="category-products-area grid" id="catGrid"></div>
+      </div>
+    </section>
+
+    <section id="searchView" hidden>
+      <div class="search-results-container">
+        <div class="search-view-header">
+          <div class="search-view-header-inner">
+            <button class="btn-back-home" id="searchBackBtn" type="button">← <span id="searchBackBtnText">Back</span></button>
+            <div class="search-query-info">
+              <h2>Results for “<span id="searchQueryText"></span>”</h2>
+              <span class="count-badge" id="searchCountBadge">0 products</span>
+            </div>
+            <button class="btn-clear-search-view" id="searchClearBtn" type="button">Clear search</button>
+          </div>
+        </div>
+        <div class="empty-state" id="searchEmptyGrid" hidden>
+          <div class="empty-icon">🔎</div>
+          <h3>No matching products</h3>
+          <button class="btn-pill" id="searchEmptyBackBtn" type="button">Return to Store</button>
+        </div>
+        <div class="grid" id="searchGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="brand-emblem">🌸</div>
+        <b>Aashvi Hub</b>
+        <p class="footer-desc">Study guidance, travel support and trusted everyday essentials.</p>
+        <div class="footer-badges"><span>✓ Quality Verified</span><span>🚚 All-India Delivery</span></div>
+      </div>
+      <div class="footer-links">
+        <div class="footer-head">Quick Links</div>
+        <a href="/">Home</a>
+        <a href="/admin.html">Admin</a>
+        <a href="/consult.html">Consultant Login</a>
+        <a href="#" id="footerTrackLink">Track Order</a>
+      </div>
+      <div class="footer-contact-list">
+        <div class="footer-head">Contact</div>
+        <a href="mailto:support@aashvihub.com">support@aashvihub.com</a>
+        <a href="https://wa.me/919999999999" target="_blank" rel="noopener">💬 WhatsApp</a>
+      </div>
+      <div class="footer-owner-card">
+        <span class="f-owner-title">Owned &amp; curated by</span>
+        <b class="f-owner-name">Aashvi Hub Team</b>
+        <span class="f-owner-phone">+91 99999 99999</span>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Aashvi Hub. All rights reserved.</div>
+  </footer>
+
+  <div class="floating-wa-container">
+    <a class="floating-wa-btn" href="https://wa.me/919999999999" target="_blank" rel="noopener">
+      <span class="wa-tooltip"><b class="wa-tooltip-title">Need help?</b><span class="wa-tooltip-sub">Chat with our support team</span></span>
+      <span class="wa-btn-inner">💬</span>
+    </a>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="cart-overlay" id="cartOverlay" hidden></div>
+  <span id="cartDrawer" hidden></span>
+  <aside class="cart-drawer" id="cartPanel" hidden>
+    <div class="panelhead">
+      <div class="panel-title-group"><span>🛒</span><h3>My Cart</h3></div>
+      <button class="btn-close" id="closeCart" type="button" aria-label="Close cart">×</button>
+    </div>
+    <div class="free-delivery-tracker" id="freeDeliveryTracker">
+      <div class="tracker-text" id="trackerText">Add items to qualify for FREE Delivery</div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="trackerBar" style="width:0%"></div></div>
+    </div>
+    <div class="cart-items-container" id="cartItems"></div>
+    <div class="coupon-section">
+      <div class="coupon-input-group">
+        <input class="coupon-input" id="coupon" placeholder="Enter Coupon Code">
+        <button class="coupon-btn" id="applyBtn" type="button">Apply</button>
+      </div>
+      <div class="coupon-msg" id="couponMsg"></div>
+    </div>
+    <div class="bill-summary">
+      <div class="bill-row"><span>Item Total</span><b id="sSub">₹0</b></div>
+      <div class="bill-row discount-row"><span>Discount Savings</span><b id="sDisc">-₹0</b></div>
+      <div class="bill-row"><span>Delivery Fee</span><b id="sFee">FREE</b></div>
+      <div class="bill-row grand-total"><span>To Pay</span><b id="sTotal">₹0</b></div>
+    </div>
+    <form class="checkout-form" id="checkout">
+      <div class="checkout-heading">Delivery details</div>
+      <input class="form-input" id="cName" placeholder="Full Name" required>
+      <input class="form-input" id="cPhone" inputmode="numeric" maxlength="10" placeholder="Mobile (10 digits)" required>
+      <textarea class="form-input" id="cAddr" placeholder="Complete Delivery Address" rows="3" required></textarea>
+      <div class="payment-heading">Payment</div>
+      <div class="payment-options">
+        <label class="pay-option"><input type="radio" name="pay" value="cod" checked><span class="pay-option-content"><b class="pay-name">Cash on Delivery (COD)</b><small class="pay-sub">Pay when your order arrives</small></span></label>
+        <label class="pay-option"><input type="radio" name="pay" value="online"><span class="pay-option-content"><b class="pay-name">Pay Online</b><small class="pay-sub">Cards / UPI / NetBanking</small></span></label>
+        <label class="pay-option whatsapp-pay-option"><input type="radio" name="pay" value="whatsapp"><span class="pay-option-content"><b class="pay-name">WhatsApp Order</b><small class="pay-sub">Confirm your order on WhatsApp</small></span></label>
+      </div>
+      <button class="primary-btn" id="placeOrderBtn" type="submit">Place Order Now</button>
+      <div class="order-msg" id="orderMsg"></div>
+    </form>
+  </aside>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modalbox">
+      <button class="btn-modal-close" id="closeModal" type="button" aria-label="Close">×</button>
+      <div id="modalBody"></div>
+      <button class="primary-btn" id="modalAddBtn" type="button">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="modal" id="trackModal" hidden>
+    <div class="modalbox track-modal-box">
+      <button class="btn-modal-close" id="closeTrackModal" type="button" aria-label="Close">×</button>
+      <div class="track-modal-header"><span class="modal-icon">📦</span><h3>Track your order</h3><p>Enter your order ID or mobile number.</p></div>
+      <div class="track-input-group">
+        <input id="trackInput" placeholder="Order ID or mobile number">
+        <input id="trackPhoneInput" inputmode="numeric" maxlength="10" placeholder="Mobile number">
+        <button class="btn-track-submit" id="trackSubmitBtn" type="button">Track</button>
+      </div>
+      <div class="track-results-area" id="trackResults"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="pinModal" hidden>
+    <div class="modalbox pin-modal-box">
+      <button class="btn-modal-close" id="closePinModal" type="button" aria-label="Close">×</button>
+      <span class="modal-icon">📍</span>
+      <h3>Check delivery pincode</h3>
+      <div class="pin-input-group">
+        <input id="modalPinInput" inputmode="numeric" maxlength="6" placeholder="6-digit pincode">
+        <button class="btn-pin-submit" id="modalPinCheckBtn" type="button">Check</button>
+      </div>
+      <div id="modalPinFeedback"></div>
+      <div class="pin-hint">We use your pincode to show accurate delivery estimates.</div>
+    </div>
+  </div>
+
+  <div class="modal" id="successModal" hidden>
+    <div class="modalbox success-modal-box">
+      <div class="success-icon-wrap"><span class="success-check">✓</span></div>
+      <div class="success-title">Order confirmed!</div>
+      <div class="success-order-id" id="successOrderId">Order Reference</div>
+      <div class="success-details-card" id="successDetailsCard"></div>
+      <div class="success-actions">
+        <button class="btn-success-wa" id="successWhatsappBtn" type="button">💬 Send on WhatsApp</button>
+        <button class="btn-success-continue" id="closeSuccessBtn" type="button">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="wishlistModal" hidden>
+    <div class="modalbox">
+      <button class="btn-modal-close" id="closeWishlistBtn" type="button" aria-label="Close">×</button>
+      <h3>My Wishlist <span class="count-badge" id="wishlistModalCount">0</span></h3>
+      <div class="wishlist-items-container" id="wishlistItemsList"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="customerAuthModal" hidden>
+    <div class="modalbox">
+      <button class="btn-modal-close" id="closeCustomerAuthBtn" type="button" aria-label="Close">×</button>
+      <h3 id="authModalTitle">Customer Login</h3>
+      <div class="customer-auth-alert" id="customerAuthAlert"></div>
+
+      <form id="customerLoginForm">
+        <input class="form-input" id="custLoginPhone" inputmode="numeric" maxlength="10" placeholder="Mobile number" required>
+        <input class="form-input" id="custLoginPassword" type="password" placeholder="Password" required>
+        <button class="primary-btn" type="submit">Login</button>
+      </form>
+
+      <div id="customerLoggedInView" hidden>
+        <p>Welcome, <b id="customerLoggedInName"></b> <span id="customerLoggedInPhone"></span></p>
         <div class="myacc-tabs">
-          <button type="button" class="myacc-tab active" data-acctab="myAccOrdersTab">?? My Store Orders (<span id="myAccOrdersCount">0</span>)</button>
-          <button type="button" class="myacc-tab" data-acctab="myAccConsultsTab">?? My Consultations &amp; Chat (<span id="myAccConsultsCount">0</span>)</button>
+          <button class="myacc-tab active" id="myAccOrdersTab" type="button">Orders (<span id="myAccOrdersCount">0</span>)</button>
+          <button class="myacc-tab" id="myAccConsultsTab" type="button">Consultations (<span id="myAccConsultsCount">0</span>)</button>
+          <button class="myacc-tab" id="refreshMyAccountBtn" type="button">Refresh</button>
         </div>
-
-        <div id="myAccOrdersTab" class="myacc-pane">
-          <div id="myAccountOrdersList">Loading your orders...</div>
-        </div>
-
-        <div id="myAccConsultsTab" class="myacc-pane" style="display:none;">
-          <div id="myAccountConsultsList">Loading your consultations...</div>
-        </div>
+        <div id="myAccountOrdersList"></div>
+        <div id="myAccountConsultsList" hidden></div>
+        <button class="btn-pill" id="customerLogoutBtn" type="button">Logout</button>
       </div>
 
-      <!-- Customer Login Form -->
-      <form id="customerLoginForm" style="max-width:420px; margin:0 auto;">
-        <div style="margin-bottom:14px;">
-          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Mobile Number</label>
-          <input type="tel" id="custLoginPhone" placeholder="10-digit mobile number" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
-        </div>
-        <div style="margin-bottom:10px;">
-          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Password</label>
-          <input type="password" id="custLoginPassword" placeholder="********" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
-        </div>
-        <div style="text-align:right; margin-bottom:14px;">
-          <a href="#" id="forgotPasswordLink" style="color:#0b7a48; font-size:12.5px; font-weight:700; text-decoration:none;">Forgot Password?</a>
-        </div>
-        <button type="submit" style="width:100%; background:#0b7a48; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Login to My Account</button>
-        <p style="text-align:center; font-size:13px; margin-top:14px; color:#64748b;">
-          Don't have an account? <a href="#" id="toggleToSignup" style="color:#0b7a48; font-weight:700; text-decoration:none;">Sign Up Now</a>
-        </p>
-      </form>
-
-      <!-- Customer Sign Up Form (OTP-verified Email + Phone before activation) -->
-      <form id="customerSignupForm" style="display:none; max-width:460px; margin:0 auto;">
+      <form id="customerSignupForm" hidden>
         <div id="signupStepDetails">
-          <div style="margin-bottom:12px;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Full Name *</label>
-            <input type="text" id="custSignupName" placeholder="Your Full Name" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
-          </div>
-          <div style="margin-bottom:12px;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Phone Number *</label>
-            <input type="tel" id="custSignupPhone" placeholder="10-digit mobile number" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
-          </div>
-          <div style="margin-bottom:12px;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Email Address *</label>
-            <input type="email" id="custSignupEmail" placeholder="you@example.com" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
-          </div>
-          <div style="margin-bottom:16px;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Create Password *</label>
-            <input type="password" id="custSignupPassword" placeholder="At least 6 characters" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
-          </div>
-          <button type="submit" id="signupSendOtpBtn" style="width:100%; background:#0b7a48; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Send Verification OTPs</button>
-          <p style="font-size:12px; color:#64748b; margin-top:10px; text-align:center;">We'll verify your Email and Phone with 6-digit OTPs before activating your account.</p>
+          <input class="form-input" id="custSignupName" placeholder="Full name" required>
+          <input class="form-input" id="custSignupPhone" inputmode="numeric" maxlength="10" placeholder="Mobile number" required>
+          <input class="form-input" id="custSignupEmail" type="email" placeholder="Email address" required>
+          <input class="form-input" id="custSignupPassword" type="password" placeholder="Password" required>
+          <button class="primary-btn" id="signupSendOtpBtn" type="submit">Send OTPs</button>
         </div>
-
-        <div id="signupStepOtp" style="display:none;">
-          <div style="background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; padding:10px 12px; border-radius:10px; font-size:12.5px; margin-bottom:14px;">
-            Verify both OTPs to activate your account. OTPs are valid for 5 minutes.
+        <div id="signupStepOtp" hidden>
+          <p>Email: <b id="signupEmailMasked"></b> <span id="signupEmailStatus">Not verified</span></p>
+          <div class="track-input-group">
+            <input class="form-input" id="signupEmailOtpInput" inputmode="numeric" maxlength="6" placeholder="Email OTP">
+            <button class="btn-pill" id="verifyEmailOtpBtn" type="button">Verify</button>
+            <button class="btn-pill" id="resendEmailOtpBtn" type="button">Resend</button>
           </div>
-          <div style="border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:12px; background:#fff;">
-            <div style="display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:8px;">
-              <label style="font-size:13px; font-weight:700; color:#0f172a;">Email OTP <span id="signupEmailMasked" style="color:#64748b; font-weight:600;"></span></label>
-              <span id="signupEmailStatus" style="font-size:11.5px; font-weight:800; color:#b45309;">Pending</span>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="signupEmailOtpInput" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" style="flex:1; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;">
-              <button type="button" id="verifyEmailOtpBtn" style="background:#0b7a48; color:#fff; border:none; padding:10px 12px; border-radius:8px; font-weight:700; cursor:pointer; white-space:nowrap;">Verify</button>
-            </div>
-            <button type="button" id="resendEmailOtpBtn" style="margin-top:8px; background:none; border:none; color:#2563eb; font-size:12px; font-weight:700; cursor:pointer; padding:0;">Resend Email OTP</button>
-            <div id="signupEmailDevHint" style="display:none; margin-top:8px; font-size:11.5px; color:#92400e; background:#fffbeb; border:1px dashed #f59e0b; padding:8px; border-radius:8px;"></div>
+          <div id="signupEmailDevHint"></div>
+          <p>Phone: <b id="signupPhoneMasked"></b> <span id="signupPhoneStatus">Not verified</span></p>
+          <div class="track-input-group">
+            <input class="form-input" id="signupPhoneOtpInput" inputmode="numeric" maxlength="6" placeholder="Phone OTP">
+            <button class="btn-pill" id="verifyPhoneOtpBtn" type="button">Verify</button>
+            <button class="btn-pill" id="resendPhoneOtpBtn" type="button">Resend</button>
           </div>
-          <div style="border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:14px; background:#fff;">
-            <div style="display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:8px;">
-              <label style="font-size:13px; font-weight:700; color:#0f172a;">Phone OTP <span id="signupPhoneMasked" style="color:#64748b; font-weight:600;"></span></label>
-              <span id="signupPhoneStatus" style="font-size:11.5px; font-weight:800; color:#b45309;">Pending</span>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="signupPhoneOtpInput" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" style="flex:1; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;">
-              <button type="button" id="verifyPhoneOtpBtn" style="background:#0b7a48; color:#fff; border:none; padding:10px 12px; border-radius:8px; font-weight:700; cursor:pointer; white-space:nowrap;">Verify</button>
-            </div>
-            <button type="button" id="resendPhoneOtpBtn" style="margin-top:8px; background:none; border:none; color:#2563eb; font-size:12px; font-weight:700; cursor:pointer; padding:0;">Resend Phone OTP</button>
-            <div id="signupPhoneDevHint" style="display:none; margin-top:8px; font-size:11.5px; color:#92400e; background:#fffbeb; border:1px dashed #f59e0b; padding:8px; border-radius:8px;"></div>
-          </div>
-          <button type="button" id="completeSignupBtn" style="width:100%; background:#166534; color:white; border:none; padding:12px; border-radius:8px; font-weight:800; cursor:pointer;">Create Account (After Verification)</button>
-          <button type="button" id="backToSignupDetailsBtn" style="width:100%; margin-top:10px; background:#fff; color:#475569; border:1px solid #cbd5e1; padding:10px; border-radius:8px; font-weight:700; cursor:pointer;">Back / Edit Details</button>
+          <div id="signupPhoneDevHint"></div>
+          <button class="btn-pill" id="backToSignupDetailsBtn" type="button">Edit details</button>
+          <button class="primary-btn" id="completeSignupBtn" type="button">Create Account</button>
         </div>
-
-        <p style="text-align:center; font-size:13px; margin-top:14px; color:#64748b;">
-          Already have an account? <a href="#" id="toggleToLogin" style="color:#0b7a48; font-weight:700; text-decoration:none;">Login</a>
-        </p>
       </form>
 
-      <!-- Customer Forgot / Reset Password (Storefront only) -->
-      <div id="customerForgotPanel" style="display:none; max-width:460px; margin:0 auto;">
+      <div id="customerForgotPanel" hidden>
         <div id="forgotStepRequest">
-          <p style="font-size:13px; color:#475569; margin:0 0 14px; line-height:1.6;">Enter your registered Email or Phone Number. We'll send a 6-digit OTP to reset your password.</p>
-          <div style="margin-bottom:14px;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Email or Phone Number</label>
-            <input type="text" id="forgotIdentifierInput" placeholder="you@example.com or 10-digit mobile" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
-          </div>
-          <button type="button" id="sendForgotOtpBtn" style="width:100%; background:#0b7a48; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Send Reset OTP</button>
+          <input class="form-input" id="forgotIdentifierInput" placeholder="Mobile number or email">
+          <button class="primary-btn" id="sendForgotOtpBtn" type="button">Send OTP</button>
         </div>
-        <div id="forgotStepVerify" style="display:none;">
-          <div style="background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; padding:10px 12px; border-radius:10px; font-size:12.5px; margin-bottom:14px;">
-            OTP sent to <b id="forgotMaskedTarget"></b>. Valid for 5 minutes.
+        <div id="forgotStepVerify" hidden>
+          <p>OTP sent to <b id="forgotMaskedTarget"></b></p>
+          <div class="track-input-group">
+            <input class="form-input" id="forgotOtpInput" inputmode="numeric" maxlength="6" placeholder="OTP">
+            <button class="btn-pill" id="verifyForgotOtpBtn" type="button">Verify OTP</button>
+            <button class="btn-pill" id="resendForgotOtpBtn" type="button">Resend</button>
           </div>
-          <div style="margin-bottom:12px;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Enter 6-digit OTP</label>
-            <input type="text" id="forgotOtpInput" maxlength="6" inputmode="numeric" placeholder="123456" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
-          </div>
-          <button type="button" id="verifyForgotOtpBtn" style="width:100%; background:#0b7a48; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Verify OTP</button>
-          <button type="button" id="resendForgotOtpBtn" style="width:100%; margin-top:10px; background:#fff; color:#2563eb; border:1px solid #bfdbfe; padding:10px; border-radius:8px; font-weight:700; cursor:pointer;">Resend OTP</button>
-          <div id="forgotDevHint" style="display:none; margin-top:10px; font-size:11.5px; color:#92400e; background:#fffbeb; border:1px dashed #f59e0b; padding:8px; border-radius:8px;"></div>
+          <div id="forgotDevHint"></div>
         </div>
-        <div id="forgotStepReset" style="display:none;">
-          <div style="background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; padding:10px 12px; border-radius:10px; font-size:12.5px; margin-bottom:14px;">
-            OTP verified. Set a new password for your account.
-          </div>
-          <div style="margin-bottom:12px;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">New Password</label>
-            <input type="password" id="forgotNewPassword" placeholder="At least 6 characters" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
-          </div>
-          <div style="margin-bottom:14px;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Confirm New Password</label>
-            <input type="password" id="forgotConfirmPassword" placeholder="Re-enter new password" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
-          </div>
-          <button type="button" id="submitResetPasswordBtn" style="width:100%; background:#166534; color:white; border:none; padding:12px; border-radius:8px; font-weight:800; cursor:pointer;">Reset Password</button>
+        <div id="forgotStepReset" hidden>
+          <input class="form-input" id="forgotNewPassword" type="password" placeholder="New password">
+          <input class="form-input" id="forgotConfirmPassword" type="password" placeholder="Confirm password">
+          <button class="primary-btn" id="submitResetPasswordBtn" type="button">Reset Password</button>
         </div>
-        <p style="text-align:center; font-size:13px; margin-top:14px; color:#64748b;">
-          <a href="#" id="backToLoginFromForgot" style="color:#0b7a48; font-weight:700; text-decoration:none;">Back to Login</a>
-        </p>
       </div>
+
+      <div class="customer-auth-actions">
+        <button class="btn-pill" id="toggleToSignup" type="button">Create account</button>
+        <button class="btn-pill" id="toggleToLogin" type="button" hidden>Back to login</button>
+        <button class="btn-pill" id="forgotPasswordLink" type="button">Forgot password?</button>
+      </div>
+      <div class="customer-auth-status" id="customerAuthStatusText"></div>
     </div>
   </div>
 
@@ -204,4 +546,3 @@
   <script src="/js/app.js?v=12"></script>
 </body>
 </html>
-

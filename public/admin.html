@@ -424,6 +424,7 @@
       </div>
       <div class="nav-actions">
         <span class="badge-status">Store Live</span>
+        <a href="/consult" target="_blank" class="btn btn-secondary btn-sm">🎓 Consultant Desk ↗</a>
         <a href="/" target="_blank" class="btn btn-secondary btn-sm">View Store ↗</a>
         <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
       </div>
@@ -453,6 +454,7 @@
       <!-- Tabs Navigation -->
       <div class="tabs-bar">
         <button class="tab-btn active" data-tab="tabOrders">📦 Customer Orders</button>
+        <button class="tab-btn" data-tab="tabConsultancy">🎓 Consultancy &amp; Immigration <span id="consultancyBadge" style="display:none; background:#ef4444; color:#fff; border-radius:99px; padding:2px 7px; font-size:11px; font-weight:800; margin-left:4px;">0</span></button>
         <button class="tab-btn" data-tab="tabOffers">🎁 Offers &amp; Coupons</button>
         <button class="tab-btn" data-tab="tabThemes">🎨 Themes &amp; Festivals</button>
         <button class="tab-btn" data-tab="tabProducts">🛍️ Manage Products</button>
@@ -484,6 +486,114 @@
               </thead>
               <tbody id="ordersTableBody">
                 <tr><td colspan="9" style="text-align:center; padding:30px; color:var(--text-muted);">No orders yet. Orders placed by customers will show here.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Consultancy & Immigration -->
+      <section id="tabConsultancy" class="tab-pane">
+        <!-- Row 1: Fees Settings & Add Consultant -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; margin-bottom: 24px;">
+          <!-- Fees & Email Config -->
+          <div class="table-container" style="padding: 22px;">
+            <h3 style="font-size:17px; font-weight:800; margin-bottom:14px;">💳 Consultation Fees &amp; Inquiry Email</h3>
+            <form id="consultSettingsForm">
+              <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                  <label>UG (Bachelor's) ₹</label>
+                  <input type="number" id="cfgUgFee" class="form-control" required min="0" value="1499">
+                </div>
+                <div class="form-group">
+                  <label>PG (Master's) ₹</label>
+                  <input type="number" id="cfgPgFee" class="form-control" required min="0" value="1999">
+                </div>
+                <div class="form-group">
+                  <label>Tourist Visa ₹</label>
+                  <input type="number" id="cfgTouristFee" class="form-control" required min="0" value="999">
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                  <label>Official Inquiry Email</label>
+                  <input type="email" id="cfgConsultEmail" class="form-control" required value="consult@aashvihub.com">
+                </div>
+                <div class="form-group">
+                  <label>UPI ID (for QR/Fee Payment)</label>
+                  <input type="text" id="cfgConsultUpi" class="form-control" required value="aashvihub@upi">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" style="width:auto;">Save Fees &amp; Email</button>
+              <span id="consultCfgSavedMsg" style="margin-left:10px; color:var(--primary); font-weight:700; display:none;">✓ Saved!</span>
+            </form>
+          </div>
+
+          <!-- Add / Manage Consultants -->
+          <div class="table-container" style="padding: 22px;">
+            <h3 style="font-size:17px; font-weight:800; margin-bottom:14px;">👨‍🏫 Add &amp; Manage Consultants</h3>
+            <form id="addConsultantForm" style="margin-bottom:14px;">
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                  <label>Consultant Name *</label>
+                  <input type="text" id="newConsultName" class="form-control" required placeholder="e.g. Ananya Sharma">
+                </div>
+                <div class="form-group">
+                  <label>Login Username *</label>
+                  <input type="text" id="newConsultUsername" class="form-control" required placeholder="e.g. ananya" style="text-transform:lowercase;">
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                  <label>Login Password *</label>
+                  <input type="password" id="newConsultPassword" class="form-control" required placeholder="Set password">
+                </div>
+                <div class="form-group">
+                  <label>Specialty</label>
+                  <input type="text" id="newConsultSpecialty" class="form-control" placeholder="e.g. UK &amp; Canada PG Advisor">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" style="width:auto;">+ Add Consultant Account</button>
+            </form>
+            <div style="max-height: 180px; overflow-y: auto; border-top: 1px solid var(--border); padding-top: 10px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Specialty</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="consultantsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Student Consultancy Bookings -->
+        <div class="table-container">
+          <div class="table-header">
+            <div>
+              <div class="table-title">🎓 Paid Student Bookings — Approve &amp; Assign</div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Assign paid bookings to Dr. Mukul or any added consultant to unlock live student chat</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="refreshConsultancyBtn">↻ Refresh Bookings</button>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Student Details</th>
+                  <th>Academics &amp; Destination</th>
+                  <th>Service &amp; Fee</th>
+                  <th>Status &amp; Stage</th>
+                  <th>Assign Consultant &amp; Actions</th>
+                </tr>
+              </thead>
+              <tbody id="consultationsTableBody">
+                <tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);">No consultancy bookings yet.</td></tr>
               </tbody>
             </table>
           </div>
@@ -783,6 +893,6 @@
     </div>
   </div>
 
-  <script src="/js/admin.js?v=9"></script>
+  <script src="/js/admin.js?v=11"></script>
 </body>
 </html>

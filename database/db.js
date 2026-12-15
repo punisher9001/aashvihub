@@ -1,7 +1,15 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
+
+function ensureBcryptHash(passwordOrHash) {
+  const val = String(passwordOrHash || '');
+  if (!val) throw new Error('Password cannot be empty');
+  if (/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(val)) return val;
+  return bcrypt.hashSync(val, 10);
+}
 
 const STORE_PATH = path.join(__dirname, 'local_store.json');
 
@@ -18,7 +26,12 @@ const INITIAL_DATA = {
     { k: 'remote_prefixes', v: '18,19,744,78,79' },
     { k: 'theme_mode', v: 'auto' },
     { k: 'support_email', v: 'support@aashvihub.com' },
-    { k: 'shop_address', v: 'Aashvi Hub Central Hub, Medical Enclave, New Delhi - 110001' }
+    { k: 'shop_address', v: 'Aashvi Hub Central Hub, Medical Enclave, New Delhi - 110001' },
+    { k: 'consultancy_ug_fee', v: '1499' },
+    { k: 'consultancy_pg_fee', v: '1999' },
+    { k: 'consultancy_tourist_fee', v: '999' },
+    { k: 'consultancy_inquiry_email', v: 'consult@aashvihub.com' },
+    { k: 'consultancy_upi_id', v: 'aashvihub@upi' }
   ],
   delivery_zones: [
     { zone_key: 'local', label: 'Same City / Priority Express', min_days: 1, max_days: 2 },
@@ -405,12 +418,53 @@ const INITIAL_DATA = {
     }
   ],
   orders: [],
-  order_items: []
+  order_items: [],
+  users: [],
+  consultants: [
+    {
+      id: 1,
+      name: 'Dr. Mukul',
+      username: 'drmukul',
+      password_hash: bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'admin123', 10),
+      specialty: 'Chief Study Abroad & Visa Consultant',
+      is_active: true,
+      created_at: new Date().toISOString()
+    }
+  ],
+  consultations: [],
+  consultation_messages: []
 };
 
 class LocalDatabase {
   constructor() {
     this.data = this.load();
+    this.ensureDefaults();
+  }
+
+  ensureDefaults() {
+    let changed = false;
+    if (!Array.isArray(this.data.users)) { this.data.users = []; changed = true; }
+    if (!Array.isArray(this.data.consultants) || this.data.consultants.length === 0) {
+      this.data.consultants = JSON.parse(JSON.stringify(INITIAL_DATA.consultants));
+      changed = true;
+    }
+    if (!Array.isArray(this.data.consultations)) { this.data.consultations = []; changed = true; }
+    if (!Array.isArray(this.data.consultation_messages)) { this.data.consultation_messages = []; changed = true; }
+    const defaultKeys = {
+      consultancy_ug_fee: '1499',
+      consultancy_pg_fee: '1999',
+      consultancy_tourist_fee: '999',
+      consultancy_inquiry_email: 'consult@aashvihub.com',
+      consultancy_upi_id: 'aashvihub@upi'
+    };
+    if (!Array.isArray(this.data.settings)) this.data.settings = [];
+    for (const [k, v] of Object.entries(defaultKeys)) {
+      if (!this.data.settings.find(s => s.k === k)) {
+        this.data.settings.push({ k, v });
+        changed = true;
+      }
+    }
+    if (changed) this.save();
   }
 
   load() {
@@ -646,9 +700,9 @@ class LocalDatabase {
 
   async createOrder({ customer, items, subtotal, discount, delivery_fee, total, coupon, method, etaText, razorpayOrderId, deliveryPin }) {
     const nextId = (this.data.orders.reduce((max, o) => Math.max(max, o.id || 0), 0)) + 1;
-    const pin = deliveryPin || String(Math.floor(1000 + Math.random() * 9000));
-    const payMethod = String(method || 'COD').toUpperCase();
-    const payStatus = payMethod === 'ONLINE' ? 'Paid' : 'Pending';
+    const pin = deliveryPin || String(crypto.randomInt(1000, 10000));
+    const payMethod = String(method || 'COD').toUpperCase() === 'ONLINE' ? 'ONLINE' : 'COD';
+    const payStatus = 'Pending';
 
     const order = {
       id: nextId,
@@ -656,10 +710,10 @@ class LocalDatabase {
       phone: customer.phone,
       address: customer.address,
       pincode: customer.pincode,
-      subtotal,
-      discount,
-      delivery_fee,
-      total,
+      subtotal: Math.max(0, Number(subtotal || 0)),
+      discount: Math.max(0, Number(discount || 0)),
+      delivery_fee: Math.max(0, Number(delivery_fee || 0)),
+      total: Math.max(0, Number(total || 0)),
       coupon,
       payment_method: payMethod,
       payment_status: payStatus,
@@ -672,20 +726,18 @@ class LocalDatabase {
       created_at: new Date().toISOString()
     };
 
-    // Deduct stock and record items
+    // Record order items (stock deduction handled explicitly by caller)
     for (const it of items) {
-      const p = this.data.products.find(x => x.id === it.id);
-      if (p) {
-        p.stock = Math.max(0, p.stock - it.qty);
-        this.data.order_items.push({
-          id: (this.data.order_items.reduce((max, i) => Math.max(max, i.id || 0), 0)) + 1,
-          order_id: nextId,
-          product_id: p.id,
-          name: p.name,
-          price: p.price,
-          qty: it.qty
-        });
-      }
+      const safeQty = Math.max(1, parseInt(it.qty, 10) || 1);
+      const p = this.data.products.find(x => x.id === Number(it.id));
+      this.data.order_items.push({
+        id: (this.data.order_items.reduce((max, i) => Math.max(max, i.id || 0), 0)) + 1,
+        order_id: nextId,
+        product_id: p ? p.id : Number(it.id),
+        name: it.name || (p ? p.name : `Product #${it.id}`),
+        price: Math.max(0, Number(it.price ?? (p ? p.price : 0))),
+        qty: safeQty
+      });
     }
 
     this.data.orders.unshift(order);
@@ -714,13 +766,22 @@ class LocalDatabase {
     return { ...o, itemsList: items };
   }
 
-  async findOrdersByQuery(query) {
-    const q = String(query).trim().toLowerCase();
-    return this.data.orders.filter(o =>
-      String(o.id) === q ||
-      o.phone.includes(q) ||
-      o.customer_name.toLowerCase().includes(q)
-    );
+  async findOrdersByQuery(query, phoneFilter = '') {
+    const cleanQ = String(query || '').trim();
+    const cleanPhone = String(phoneFilter || '').replace(/\D/g, '').slice(-10);
+    return this.data.orders.filter(o => {
+      const orderPhone = String(o.phone || '').replace(/\D/g, '').slice(-10);
+      if (/^\d+$/.test(cleanQ) && cleanPhone.length === 10) {
+        return String(o.id) === cleanQ && orderPhone === cleanPhone;
+      }
+      if (cleanPhone.length === 10) {
+        return orderPhone === cleanPhone;
+      }
+      if (/^\d{10}$/.test(cleanQ)) {
+        return orderPhone === cleanQ;
+      }
+      return false;
+    });
   }
 
   async updateOrderPayment(id, { payment_id, status = 'paid' }) {
@@ -819,6 +880,271 @@ class LocalDatabase {
     this.data[table] = this.data[table].filter(r => String(r.id ?? r.k ?? r.zone_key) !== String(id));
     this.save();
     return true;
+  }
+
+  // ---------- Users ----------
+  async findUserByPhoneOrEmail(identifier) {
+    const q = String(identifier || '').trim().toLowerCase();
+    if (!this.data.users) this.data.users = [];
+    return this.data.users.find(u =>
+      String(u.phone || '').trim() === q ||
+      String(u.email || '').trim().toLowerCase() === q
+    ) || null;
+  }
+
+  async findUserById(id) {
+    if (!this.data.users) this.data.users = [];
+    return this.data.users.find(u => String(u.id) === String(id)) || null;
+  }
+
+  async createUser({ name, phone, email, password_hash, is_email_verified = false, is_phone_verified = false, password_version = 0 }) {
+    if (!this.data.users) this.data.users = [];
+    const nextId = (this.data.users.reduce((max, u) => Math.max(max, u.id || 0), 0)) + 1;
+    const user = {
+      id: nextId,
+      name: String(name || 'Customer').trim(),
+      phone: String(phone || '').trim(),
+      email: String(email || '').trim().toLowerCase(),
+      password_hash: ensureBcryptHash(password_hash),
+      is_email_verified: !!is_email_verified,
+      is_phone_verified: !!is_phone_verified,
+      password_version: Number(password_version || 0),
+      created_at: new Date().toISOString()
+    };
+    this.data.users.push(user);
+    this.save();
+    return user;
+  }
+
+  async upsertVerifiedUser(payload) {
+    if (!this.data.users) this.data.users = [];
+    const phone = String(payload.phone || '').trim();
+    const email = String(payload.email || '').trim().toLowerCase();
+    let user = this.data.users.find(u => String(u.phone) === phone || (email && String(u.email||'').toLowerCase() === email));
+    if (!user) return this.createUser(payload);
+    user.name = payload.name || user.name;
+    user.phone = phone || user.phone;
+    user.email = email || user.email;
+    user.password_hash = ensureBcryptHash(payload.password_hash || user.password_hash);
+    user.is_email_verified = payload.is_email_verified !== undefined ? !!payload.is_email_verified : !!user.is_email_verified;
+    user.is_phone_verified = payload.is_phone_verified !== undefined ? !!payload.is_phone_verified : !!user.is_phone_verified;
+    user.password_version = Number(payload.password_version ?? user.password_version ?? 0);
+    this.save();
+    return user;
+  }
+
+  async updateUserPassword({ id, phone, password_hash }) {
+    if (!this.data.users) this.data.users = [];
+    const user = this.data.users.find(u => (id && String(u.id) === String(id)) || (phone && String(u.phone) === String(phone)));
+    if (!user) return null;
+    user.password_hash = ensureBcryptHash(password_hash);
+    user.updated_at = new Date().toISOString();
+    this.save();
+    return user;
+  }
+
+  async setUserPasswordVersion(id, pv) {
+    if (!this.data.users) this.data.users = [];
+    const user = this.data.users.find(u => String(u.id) === String(id));
+    if (!user) return null;
+    user.password_version = Number(pv || 0);
+    this.save();
+    return user;
+  }
+
+  // ---------- OTP Records (user_otps) ----------
+  _ensureOtps() { if (!Array.isArray(this.data.user_otps)) this.data.user_otps = []; }
+
+  async createOtpRecord(record) {
+    this._ensureOtps();
+    const nextId = (this.data.user_otps.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0)) + 1;
+    const row = {
+      id: nextId,
+      purpose: String(record.purpose || ''),
+      channel: String(record.channel || ''),
+      target: String(record.target || '').toLowerCase(),
+      code_hash: String(record.code_hash || ''),
+      expires_at: record.expires_at,
+      attempts: Number(record.attempts || 0),
+      max_attempts: Number(record.max_attempts || 5),
+      consumed: !!record.consumed,
+      meta: record.meta || {},
+      created_at: record.created_at || new Date().toISOString()
+    };
+    this.data.user_otps.push(row);
+    this.save();
+    return row;
+  }
+
+  async getLatestOtpRecord({ purpose, channel, target }) {
+    this._ensureOtps();
+    const t = String(target || '').toLowerCase();
+    const rows = this.data.user_otps
+      .filter(r => r.purpose === purpose && r.channel === channel && String(r.target).toLowerCase() === t)
+      .sort((a,b) => Number(b.id) - Number(a.id));
+    return rows[0] || null;
+  }
+
+  async incrementOtpAttempts(id, attempts) {
+    this._ensureOtps();
+    const row = this.data.user_otps.find(r => String(r.id) === String(id));
+    if (!row) return null;
+    row.attempts = Number(attempts);
+    this.save();
+    return row;
+  }
+
+  async consumeOtpRecord(id) {
+    this._ensureOtps();
+    const row = this.data.user_otps.find(r => String(r.id) === String(id));
+    if (!row) return null;
+    row.consumed = true;
+    row.consumed_at = new Date().toISOString();
+    this.save();
+    return row;
+  }
+
+  // ---------- Consultants ----------
+  async getConsultants() {
+    this.ensureDefaults();
+    return this.data.consultants || [];
+  }
+
+  async getConsultantByUsername(username) {
+    this.ensureDefaults();
+    const q = String(username || '').trim().toLowerCase();
+    return (this.data.consultants || []).find(c => c.username.toLowerCase() === q) || null;
+  }
+
+  async getConsultantById(id) {
+    this.ensureDefaults();
+    return (this.data.consultants || []).find(c => String(c.id) === String(id)) || null;
+  }
+
+  async createConsultant({ name, username, password_hash, specialty }) {
+    this.ensureDefaults();
+    const nextId = (this.data.consultants.reduce((max, c) => Math.max(max, c.id || 0), 0)) + 1;
+    const c = {
+      id: nextId,
+      name: String(name).trim(),
+      username: String(username).trim().toLowerCase(),
+      password_hash: ensureBcryptHash(password_hash),
+      specialty: String(specialty || 'Study Abroad & Visa Consultant').trim(),
+      is_active: true,
+      created_at: new Date().toISOString()
+    };
+    this.data.consultants.push(c);
+    this.save();
+    return c;
+  }
+
+  async deleteConsultant(id) {
+    this.ensureDefaults();
+    this.data.consultants = this.data.consultants.filter(c => String(c.id) !== String(id));
+    this.save();
+    return true;
+  }
+
+  // ---------- Consultations ----------
+  async getConsultations() {
+    this.ensureDefaults();
+    return [...(this.data.consultations || [])].sort((a, b) => Number(b.id) - Number(a.id));
+  }
+
+  async getConsultationsByConsultant(consultantId) {
+    this.ensureDefaults();
+    return (this.data.consultations || [])
+      .filter(c => String(c.assigned_consultant_id) === String(consultantId))
+      .sort((a, b) => Number(b.id) - Number(a.id));
+  }
+
+  async getConsultationsByPhoneOrUser({ phone, user_id, email } = {}) {
+    this.ensureDefaults();
+    return (this.data.consultations || []).filter(c =>
+      (user_id && c.user_id && String(c.user_id) === String(user_id)) ||
+      (phone && String(c.phone).trim() === String(phone).trim()) ||
+      (email && c.email && c.email.toLowerCase() === String(email).trim().toLowerCase())
+    ).sort((a, b) => Number(b.id) - Number(a.id));
+  }
+
+  async getConsultationByCode(bookingCode) {
+    this.ensureDefaults();
+    const clean = String(bookingCode || '').trim().toUpperCase();
+    return (this.data.consultations || []).find(c => c.booking_code.toUpperCase() === clean) || null;
+  }
+
+  async getConsultationById(id) {
+    this.ensureDefaults();
+    return (this.data.consultations || []).find(c => String(c.id) === String(id)) || null;
+  }
+
+  async createConsultation(data) {
+    this.ensureDefaults();
+    const nextId = (this.data.consultations.reduce((max, c) => Math.max(max, c.id || 0), 0)) + 1;
+    const bookingCode = data.booking_code || `ASH-CONS-${100 + nextId}`;
+    const record = {
+      id: nextId,
+      booking_code: bookingCode,
+      user_id: data.user_id || null,
+      full_name: String(data.full_name).trim(),
+      age: data.age ? Number(data.age) : null,
+      phone: String(data.phone).trim(),
+      email: String(data.email || '').trim().toLowerCase(),
+      city_state: String(data.city_state || '').trim(),
+      highest_qualification: String(data.highest_qualification || '').trim(),
+      score_cgpa: String(data.score_cgpa || '').trim(),
+      passing_year: String(data.passing_year || '').trim(),
+      preferred_country: String(data.preferred_country || '').trim(),
+      service_type: String(data.service_type).trim(),
+      fee_paid: Number(data.fee_paid || 0),
+      payment_status: data.payment_status || 'Paid',
+      payment_ref: String(data.payment_ref || '').trim(),
+      status: data.status || 'Pending Approval',
+      progress_stage: data.progress_stage || 'Application Received',
+      assigned_consultant_id: null,
+      assigned_consultant_name: '',
+      assigned_consultant_username: '',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    this.data.consultations.unshift(record);
+    this.save();
+    return record;
+  }
+
+  async updateConsultation(id, patch) {
+    this.ensureDefaults();
+    const row = this.data.consultations.find(c => String(c.id) === String(id));
+    if (!row) return null;
+    Object.assign(row, patch, { updated_at: new Date().toISOString() });
+    this.save();
+    return row;
+  }
+
+  // ---------- Consultation Messages ----------
+  async getConsultationMessages(bookingCode) {
+    this.ensureDefaults();
+    const clean = String(bookingCode || '').trim().toUpperCase();
+    return (this.data.consultation_messages || [])
+      .filter(m => m.booking_code.toUpperCase() === clean)
+      .sort((a, b) => Number(a.id) - Number(b.id));
+  }
+
+  async addConsultationMessage({ consultation_id, booking_code, sender_role, sender_name, message }) {
+    this.ensureDefaults();
+    const nextId = (this.data.consultation_messages.reduce((max, m) => Math.max(max, m.id || 0), 0)) + 1;
+    const msg = {
+      id: nextId,
+      consultation_id: Number(consultation_id),
+      booking_code: String(booking_code).trim().toUpperCase(),
+      sender_role: String(sender_role).trim(),
+      sender_name: String(sender_name).trim(),
+      message: String(message).trim(),
+      created_at: new Date().toISOString()
+    };
+    this.data.consultation_messages.push(msg);
+    this.save();
+    return msg;
   }
 }
 

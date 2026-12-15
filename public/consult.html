@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Consultant Portal | Aashvihub — Study | Travel | Explore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0b7a48;
+      --primary-dark: #075934;
+      --primary-light: #e8f7ee;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      min-height: 100vh;
+    }
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #0b7a48 100%);
+    }
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 430px;
+      border-radius: 20px;
+      padding: 34px 28px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4);
+    }
+    .brand-top { text-align: center; margin-bottom: 24px; }
+    .brand-icon { font-size: 42px; margin-bottom: 8px; }
+    .brand-title { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800; color: var(--navy); }
+    .brand-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--slate); }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(11,122,72,0.12); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--navy); }
+    .btn-blue { background: var(--accent); color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; width: auto; }
+    .alert {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .alert-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    /* Workspace Navbar */
+    .navbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .nav-title { font-family: 'Outfit', sans-serif; font-size: 19px; font-weight: 800; }
+    .nav-sub { font-size: 12.5px; color: var(--muted); }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill-user {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* Layout */
+    .workspace {
+      max-width: 1360px;
+      margin: 22px auto;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+    }
+    .panel-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+    }
+    .panel-head h3 { font-family: 'Outfit', sans-serif; font-size: 16.5px; font-weight: 800; }
+    .filter-row { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: #fff; flex-wrap: wrap; }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--slate);
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .student-list { max-height: 70vh; overflow-y: auto; }
+    .student-card {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .student-card:hover { background: #f8fafc; }
+    .student-card.active { background: var(--primary-light); border-left: 4px solid var(--primary); }
+    .sc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 6px; }
+    .sc-code { font-size: 11.5px; font-weight: 800; color: var(--accent); background: #eff6ff; padding: 2px 8px; border-radius: 6px; }
+    .sc-name { font-weight: 800; font-size: 15px; color: var(--navy); }
+    .sc-meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .badge-approved { background: #dbeafe; color: #1d4ed8; }
+    .badge-progress { background: #fef3c7; color: #b45309; }
+    .badge-done { background: #dcfce7; color: #15803d; }
+
+    /* Detail & Chat */
+    .detail-body { padding: 20px; }
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .d-item label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+    .d-item span { font-size: 13.5px; font-weight: 700; color: var(--navy); word-break: break-word; }
+
+    .stage-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .stage-bar select {
+      flex: 1;
+      min-width: 190px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #86efac;
+      font-weight: 700;
+      font-size: 13.5px;
+      background: #fff;
+    }
+
+    .chat-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+    .chat-header {
+      padding: 12px 16px;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .chat-messages {
+      height: 320px;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+    }
+    .msg-bubble {
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .msg-consultant {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-student {
+      align-self: flex-start;
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-meta { font-size: 10.5px; opacity: 0.78; margin-bottom: 3px; font-weight: 700; }
+    .chat-input-bar {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    .chat-input-bar input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .chat-input-bar input:focus { border-color: var(--primary); }
+    .done-banner {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 12px 16px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+    .empty-state {
+      padding: 50px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. CONSULTANT LOGIN SCREEN -->
+  <div id="consultLoginScreen" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-top">
+        <div class="brand-icon">🎓</div>
+        <div class="brand-title">Aashvihub Consultant Portal</div>
+        <div class="brand-sub">Study Abroad, Immigration &amp; Visa Expert Workspace</div>
+      </div>
+
+      <div id="consultLoginAlert" class="alert alert-err"></div>
+
+      <form id="consultLoginForm">
+        <div class="form-group">
+          <label>Consultant Username</label>
+          <input type="text" id="consultUsername" class="form-control" placeholder="e.g. drmukul" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="consultPassword" class="form-control" placeholder="Enter password" required autocomplete="current-password">
+        </div>
+        <button type="submit" id="consultLoginBtn" class="btn btn-primary">Login to Consultant Workspace</button>
+      </form>
+      <div style="text-align:center; margin-top:16px;">
+        <a href="/" style="font-size:13px; color:var(--primary); font-weight:700; text-decoration:none;">← Return to Aashvihub.com</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. CONSULTANT WORKSPACE -->
+  <div id="consultWorkspace" style="display:none;">
+    <header class="navbar">
+      <div class="nav-left">
+        <span style="font-size:28px;">🎓</span>
+        <div>
+          <div class="nav-title">Aashvihub Consultant Desk</div>
+          <div class="nav-sub">Only students assigned to you appear here</div>
+        </div>
+      </div>
+      <div class="nav-right">
+        <span id="consultantIdentityPill" class="pill-user">Consultant</span>
+        <button id="refreshConsultationsBtn" class="btn btn-secondary btn-sm">↻ Refresh Students</button>
+        <a href="/" class="btn btn-secondary btn-sm" style="text-decoration:none;">Website ↗</a>
+        <button id="consultLogoutBtn" class="btn btn-danger btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left: Assigned Students List -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Assigned Students (<span id="assignedCount">0</span>)</h3>
+        </div>
+        <div class="filter-row" id="consultFilterRow">
+          <button class="chip active" data-filter="all">All</button>
+          <button class="chip" data-filter="active">Active</button>
+          <button class="chip" data-filter="done">Session Done</button>
+        </div>
+        <div id="assignedStudentsList" class="student-list">
+          <div class="empty-state">Loading assigned consultations...</div>
+        </div>
+      </div>
+
+      <!-- Right: Student Details, Stage Updater & Live Chat -->
+      <div class="panel">
+        <div id="selectedConsultationArea">
+          <div class="empty-state">
+            <div style="font-size:46px; margin-bottom:10px;">📋</div>
+            <h3 style="color:var(--navy); margin-bottom:6px;">Select a Student Consultation</h3>
+            <p>Click any assigned student on the left to review their academic profile, update visa/admission stage, chat live, or mark their session done.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    let consultToken = localStorage.getItem('consultToken') || '';
+    let consultantProfile = null;
+    try { consultantProfile = JSON.parse(localStorage.getItem('consultantProfile') || 'null'); } catch {}
+
+    let allAssigned = [];
+    let activeBookingCode = '';
+    let filterMode = 'all';
+    let chatPollTimer = null;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    async function consultApi(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(consultToken ? { 'Authorization': `Bearer ${consultToken}` } : {}),
+        ...(options.headers || {})
+      };
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401 && !url.includes('/login')) {
+          logoutConsultant();
+        }
+        throw new Error(data.error || 'Request failed');
+      }
+      return data;
+    }
+
+    function showLoginScreen() {
+      if (chatPollTimer) clearInterval(chatPollTimer);
+      $('#consultLoginScreen').style.display = 'flex';
+      $('#consultWorkspace').style.display = 'none';
+    }
+
+    function showWorkspace() {
+      $('#consultLoginScreen').style.display = 'none';
+      $('#consultWorkspace').style.display = 'block';
+      if (consultantProfile) {
+        $('#consultantIdentityPill').textContent = `${consultantProfile.name} (@${consultantProfile.username})`;
+      }
+      loadAssignedStudents();
+    }
+
+    function logoutConsultant() {
+      localStorage.removeItem('consultToken');
+      localStorage.removeItem('consultantProfile');
+      consultToken = '';
+      consultantProfile = null;
+      activeBookingCode = '';
+      showLoginScreen();
+    }
+
+    $('#consultLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = $('#consultUsername').value.trim();
+      const password = $('#consultPassword').value;
+      const alertEl = $('#consultLoginAlert');
+      const btn = $('#consultLoginBtn');
+
+      alertEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const res = await consultApi('/api/consultant/login', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+        consultToken = res.token;
+        consultantProfile = res.consultant;
+        localStorage.setItem('consultToken', consultToken);
+        localStorage.setItem('consultantProfile', JSON.stringify(consultantProfile));
+        showWorkspace();
+      } catch (err) {
+        alertEl.textContent = err.message || 'Invalid credentials';
+        alertEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Login to Consultant Workspace';
+      }
+    });
+
+    $('#consultLogoutBtn').addEventListener('click', logoutConsultant);
+    $('#refreshConsultationsBtn').addEventListener('click', loadAssignedStudents);
+
+    document.querySelectorAll('#consultFilterRow .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('#consultFilterRow .chip').forEach(x => x.classList.remove('active'));
+        ch.classList.add('active');
+        filterMode = ch.dataset.filter;
+        renderStudentsList();
+      });
+    });
+
+    async function loadAssignedStudents() {
+      try {
+        const list = await consultApi('/api/consultant/consultations');
+        allAssigned = Array.isArray(list) ? list : [];
+        $('#assignedCount').textContent = allAssigned.length;
+        renderStudentsList();
+        if (activeBookingCode) {
+          const updated = allAssigned.find(c => c.booking_code === activeBookingCode);
+          if (updated) renderSelectedStudent(updated, false);
+        }
+      } catch (err) {
+        $('#assignedStudentsList').innerHTML = `<div class="empty-state" style="color:var(--danger);">${esc(err.message)}</div>`;
+      }
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Session Done') return 'badge-done';
+      if (status === 'In Progress') return 'badge-progress';
+      return 'badge-approved';
+    }
+
+    function renderStudentsList() {
+      const container = $('#assignedStudentsList');
+      let filtered = allAssigned;
+      if (filterMode === 'active') filtered = allAssigned.filter(c => c.status !== 'Session Done');
+      if (filterMode === 'done') filtered = allAssigned.filter(c => c.status === 'Session Done');
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p>No student consultations in this view yet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => `
+        <div class="student-card ${c.booking_code === activeBookingCode ? 'active' : ''}" onclick="selectStudent('${esc(c.booking_code)}')">
+          <div class="sc-top">
+            <span class="sc-code">${esc(c.booking_code)}</span>
+            <span class="badge ${getStatusBadgeClass(c.status)}">${esc(c.status)}</span>
+          </div>
+          <div class="sc-name">${esc(c.full_name)}</div>
+          <div class="sc-meta">${esc(c.service_type)} • <strong>${esc(c.preferred_country || 'N/A')}</strong></div>
+          <div class="sc-meta">Stage: <strong>${esc(c.progress_stage || 'Application Received')}</strong></div>
+        </div>
+      `).join('');
+    }
+
+    window.selectStudent = function(bookingCode) {
+      const c = allAssigned.find(x => x.booking_code === bookingCode);
+      if (!c) return;
+      activeBookingCode = bookingCode;
+      renderStudentsList();
+      renderSelectedStudent(c, true);
+    };
+
+    function renderSelectedStudent(c, startPoll = true) {
+      const isDone = c.status === 'Session Done';
+      const stages = [
+        'Application Received',
+        'Document Review',
+        'University Shortlisted',
+        'Application Submitted',
+        'Visa Filing',
+        'Pre-Departure Guidance',
+        'Session Done'
+      ];
+
+      $('#selectedConsultationArea').innerHTML = `
+        <div class="panel-head">
+          <div>
+            <h3>${esc(c.full_name)} <span class="sc-code" style="margin-left:6px;">${esc(c.booking_code)}</span></h3>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">
+              ${esc(c.service_type)} • Country: <strong>${esc(c.preferred_country || 'Any')}</strong>
+            </div>
+          </div>
+          <span class="badge ${getStatusBadgeClass(c.status)}">${esc(c.status)}</span>
+        </div>
+
+        <div class="detail-body">
+          <div class="details-grid">
+            <div class="d-item"><label>Phone</label><span>${esc(c.phone)}</span></div>
+            <div class="d-item"><label>Email</label><span>${esc(c.email || '—')}</span></div>
+            <div class="d-item"><label>Age</label><span>${esc(c.age || '—')}</span></div>
+            <div class="d-item"><label>City / State</label><span>${esc(c.city_state || '—')}</span></div>
+            <div class="d-item"><label>Highest Qualification</label><span>${esc(c.highest_qualification || '—')}</span></div>
+            <div class="d-item"><label>Score / CGPA</label><span>${esc(c.score_cgpa || '—')}</span></div>
+            <div class="d-item"><label>Passing Year</label><span>${esc(c.passing_year || '—')}</span></div>
+            <div class="d-item"><label>Fee Paid &amp; Ref</label><span>₹${esc(c.fee_paid)} (${esc(c.payment_status)})<br><small>${esc(c.payment_ref || '')}</small></span></div>
+          </div>
+
+          <div class="stage-bar">
+            <label style="font-size:12.5px; font-weight:800; color:#14532d;">Progress Stage:</label>
+            <select id="consultStageSelect" ${isDone ? 'disabled' : ''}>
+              ${stages.map(s => `<option value="${esc(s)}" ${c.progress_stage === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+            </select>
+            <button id="updateStageBtn" class="btn btn-blue btn-sm" ${isDone ? 'disabled' : ''} onclick="updateStudentStage(${c.id})">Update Stage</button>
+            ${isDone
+              ? `<span class="badge badge-done" style="font-size:13px; padding:7px 14px;">✓ Session Completed Successfully</span>`
+              : `<button class="btn btn-primary btn-sm" onclick="markSessionDone(${c.id})">✓ Mark Session Done</button>`
+            }
+          </div>
+
+          <div class="chat-box">
+            <div class="chat-header">
+              <span>💬 Live Chat with ${esc(c.full_name)}</span>
+              <span style="font-size:11.5px; opacity:0.8;">${isDone ? 'Session Locked' : 'Auto-syncs every 4s'}</span>
+            </div>
+            <div id="consultChatMessages" class="chat-messages">
+              <div style="text-align:center; color:var(--muted); font-size:13px; margin-top:30px;">Loading messages...</div>
+            </div>
+            ${isDone
+              ? `<div class="done-banner">✓ Session Completed Successfully — Chat is archived and locked.</div>`
+              : `
+                <form id="consultChatForm" class="chat-input-bar">
+                  <input type="text" id="consultChatInput" placeholder="Write guidance, university list, or reply to student..." required autocomplete="off">
+                  <button type="submit" class="btn btn-primary btn-sm">Send Message</button>
+                </form>
+              `
+            }
+          </div>
+        </div>
+      `;
+
+      const chatForm = $('#consultChatForm');
+      if (chatForm) {
+        chatForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const input = $('#consultChatInput');
+          const msg = input.value.trim();
+          if (!msg) return;
+          input.value = '';
+          try {
+            await consultApi(`/api/consultations/${encodeURIComponent(c.booking_code)}/messages`, {
+              method: 'POST',
+              body: JSON.stringify({ message: msg })
+            });
+            await fetchChatMessages(c.booking_code);
+            await loadAssignedStudents();
+          } catch (err) {
+            alert(err.message);
+          }
+        });
+      }
+
+      fetchChatMessages(c.booking_code);
+      if (startPoll) {
+        if (chatPollTimer) clearInterval(chatPollTimer);
+        chatPollTimer = setInterval(() => {
+          if (activeBookingCode === c.booking_code) {
+            fetchChatMessages(c.booking_code);
+          }
+        }, 4000);
+      }
+    }
+
+    async function fetchChatMessages(bookingCode) {
+      try {
+        const res = await consultApi(`/api/consultations/${encodeURIComponent(bookingCode)}/messages`);
+        const container = $('#consultChatMessages');
+        if (!container) return;
+        const msgs = res.messages || [];
+        if (!msgs.length) {
+          container.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:13px; margin-top:40px;">No messages yet. Say hello to start the consultation!</div>`;
+          return;
+        }
+        const wasAtBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 40;
+        container.innerHTML = msgs.map(m => {
+          const isMe = m.sender_role === 'consultant';
+          const time = m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="msg-bubble ${isMe ? 'msg-consultant' : 'msg-student'}">
+              <div class="msg-meta">${esc(m.sender_name)} • ${esc(time)}</div>
+              <div>${esc(m.message)}</div>
+            </div>
+          `;
+        }).join('');
+        if (wasAtBottom) container.scrollTop = container.scrollHeight;
+      } catch (e) {}
+    }
+
+    window.updateStudentStage = async function(id) {
+      const stage = $('#consultStageSelect')?.value;
+      if (!stage) return;
+      try {
+        await consultApi(`/api/consultant/consultations/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            progress_stage: stage,
+            status: stage === 'Session Done' ? 'Session Done' : 'In Progress'
+          })
+        });
+        await loadAssignedStudents();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    window.markSessionDone = async function(id) {
+      if (!confirm('Mark this consultation session as completed (Session Done)? This will lock the chat box.')) return;
+      try {
+        await consultApi(`/api/consultant/consultations/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: 'Session Done', progress_stage: 'Session Done' })
+        });
+        await loadAssignedStudents();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    if (consultToken) {
+      consultApi('/api/consultant/me')
+        .then(res => {
+          consultantProfile = res.consultant;
+          showWorkspace();
+        })
+        .catch(() => logoutConsultant());
+    } else {
+      showLoginScreen();
+    }
+  </script>
+</body>
+</html>

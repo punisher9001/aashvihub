@@ -572,8 +572,8 @@ async function loadProducts() {
 
     tbody.innerHTML = allAdminProducts.map(p => {
       const variantsSummary = Array.isArray(p.variants) && p.variants.length > 0
-        ? p.variants.map(v => `${v.name}: ${v.stock}`).join(', ')
-        : `Stock: ${p.stock}`;
+         p.variants.map(v => `${v.name}: ${v.stock}`).join(', ')
+        ? `Stock: ${p.stock}` : '';
 
       return `
         <tr>
@@ -778,7 +778,7 @@ async function handleSaveSettings(e) {
 
 // Utility
 function escapeHtml(str) {
-  return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 // ============================================================
@@ -807,9 +807,9 @@ async function loadConsultancySummary() {
 
     // Fill fees & email inputs
     if (data.fees) {
-      if ($('#cfgUgFee')) $('#cfgUgFee').value = data.fees.ug_fee ?? 1499;
-      if ($('#cfgPgFee')) $('#cfgPgFee').value = data.fees.pg_fee ?? 1999;
-      if ($('#cfgTouristFee')) $('#cfgTouristFee').value = data.fees.tourist_fee ?? 999;
+      if ($('#cfgUgFee')) $('#cfgUgFee').value = data.fees.ug_fee || 1499;
+      if ($('#cfgPgFee')) $('#cfgPgFee').value = data.fees.pg_fee || 1999;
+      if ($('#cfgTouristFee')) $('#cfgTouristFee').value = data.fees.tourist_fee || 999;
       if ($('#cfgConsultEmail')) $('#cfgConsultEmail').value = data.fees.inquiry_email || 'consult@aashvihub.com';
       if ($('#cfgConsultUpi')) $('#cfgConsultUpi').value = data.fees.upi_id || 'aashvihub@upi';
     }
@@ -913,11 +913,11 @@ function renderConsultationsTable() {
             </select>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-primary btn-sm" onclick="approveAndAssignBooking(${b.id})">
-                ${b.assigned_consultant_id ? 'Reassign' : '✓ Approve & Assign'}
+                ${b.assigned_consultant_id ? 'Reassign' : '? Approve & Assign'}
               </button>
               ${!isDone
                 ? `<button class="btn btn-secondary btn-sm" onclick="markConsultationDone(${b.id})">Mark Done</button>`
-                : `<span style="font-size:11.5px; color:#15803d; font-weight:800;">✓ Completed</span>`
+                : `<span style="font-size:11.5px; color:#15803d; font-weight:800;">? Completed</span>`
               }
             </div>
           </div>

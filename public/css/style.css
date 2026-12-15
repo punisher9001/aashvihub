@@ -3682,3 +3682,663 @@ body[dir="rtl"] .toast-container {
 .btn-success-wa {
   display: none !important;
 }
+
+/* ==========================================================================
+   GATEWAY LANDING, CONSULTANCY PORTAL, TRACKER & LIVE CHAT, MY ACCOUNT
+   ========================================================================== */
+
+.mode-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 4px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mode-pill-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.mode-pill-btn.active {
+  background: #0b7a48;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(11, 122, 72, 0.28);
+}
+
+/* Gateway Hero */
+.gateway-hero {
+  background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.14), transparent 50%),
+              linear-gradient(135deg, #0f172a 0%, #093524 55%, #0b7a48 100%);
+  color: #ffffff;
+  padding: 54px 20px 64px;
+}
+
+.gateway-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.gateway-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 7px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  margin-bottom: 18px;
+}
+
+.gateway-title {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: clamp(28px, 4.4vw, 46px);
+  font-weight: 800;
+  line-height: 1.15;
+  max-width: 880px;
+  margin: 0 auto 16px;
+}
+
+.gateway-sub {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 780px;
+  margin: 0 auto 28px;
+  line-height: 1.6;
+}
+
+.gateway-cta-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.gw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 26px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.gw-btn:hover {
+  transform: translateY(-2px);
+}
+
+.gw-btn-primary {
+  background: #10b981;
+  color: #062c1e;
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
+}
+
+.gw-btn-store {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.gw-btn-outline {
+  background: transparent;
+  color: #0f172a;
+  border: 1.5px solid #cbd5e1;
+}
+
+.gw-btn-link {
+  background: transparent;
+  border: none;
+  color: #a7f3d0;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.gw-destinations-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px auto;
+}
+
+.gw-dest-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.gw-dest-chip {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gw-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+  text-align: left;
+}
+
+.gw-card {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+}
+
+.gw-card-icon {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.gw-card h3 {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.gw-card p {
+  font-size: 13.5px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.gw-steps-card {
+  margin-top: 22px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+
+.gw-steps-head {
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #a7f3d0;
+  margin-bottom: 12px;
+}
+
+.gw-steps-grid {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.gw-step-item {
+  background: rgba(15, 23, 42, 0.55);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gw-step-item span {
+  background: #10b981;
+  color: #062c1e;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+/* Consultancy Portal */
+.consult-portal-wrap {
+  max-width: 1180px;
+  margin: 26px auto 50px;
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.consult-hero-card {
+  background: linear-gradient(125deg, #0f172a 0%, #0b7a48 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.consult-kicker {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #6ee7b7;
+  margin-bottom: 6px;
+}
+
+.consult-hero-card h2 {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.consult-hero-card p {
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 640px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.consult-email-pill {
+  display: inline-block;
+  margin-top: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.consult-hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.consult-hero-actions .gw-btn-outline {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.consult-services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.consult-service-card {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.cs-badge {
+  align-self: flex-start;
+  background: #e8f7ee;
+  color: #0b7a48;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.consult-service-card h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.consult-service-card p {
+  font-size: 13.5px;
+  color: #475569;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.cs-fee-row {
+  background: #f8fafc;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: #334155;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cs-fee-row strong {
+  font-size: 18px;
+  color: #0b7a48;
+  font-weight: 800;
+}
+
+.btn-select-service {
+  background: #0f172a;
+  color: #fff;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-select-service:hover {
+  background: #0b7a48;
+}
+
+.consult-info-band {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.consult-info-band h4 {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  color: #0f172a;
+}
+
+.consult-info-band ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13.5px;
+  color: #334155;
+}
+
+.dest-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.dest-pill-grid span {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.consult-card-panel {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.ccp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 14px;
+}
+
+.ccp-head h3 {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ccp-head p {
+  font-size: 13.5px;
+  color: #64748b;
+  margin-top: 3px;
+}
+
+.live-fee-pill {
+  background: #ecfdf5;
+  border: 1.5px solid #10b981;
+  color: #065f46;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.consult-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.cf-field label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: #334155;
+}
+
+.cf-field input,
+.cf-field select,
+.cf-pay-right input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 13.5px;
+  background: #fff;
+  color: #0f172a;
+}
+
+.cf-payment-box {
+  grid-column: 1 / -1;
+  background: #f0fdf4;
+  border: 1.5px dashed #10b981;
+  border-radius: 14px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.cf-pay-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.consult-success-banner {
+  margin-top: 16px;
+  background: #ecfdf5;
+  border: 1.5px solid #10b981;
+  border-radius: 14px;
+  padding: 18px;
+  color: #064e3b;
+}
+
+.consult-track-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.consult-track-bar input {
+  flex: 1;
+  min-width: 210px;
+  padding: 11px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+/* Tracker Progress & Live Chat */
+.tracker-card {
+  border: 1.5px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 20px;
+  background: #f8fafc;
+}
+
+.tracker-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+
+@media (max-width: 640px) {
+  .tracker-steps { grid-template-columns: 1fr 1fr; }
+}
+
+.t-step {
+  background: #e2e8f0;
+  color: #475569;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.t-step.done {
+  background: #0b7a48;
+  color: #ffffff;
+}
+
+.student-chat-wrap {
+  margin-top: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.student-chat-head {
+  background: #0f172a;
+  color: #fff;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.student-chat-list {
+  height: 250px;
+  overflow-y: auto;
+  padding: 14px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-bubble {
+  max-width: 80%;
+  padding: 9px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sc-bubble.me {
+  align-self: flex-end;
+  background: #0b7a48;
+  color: #fff;
+}
+
+.sc-bubble.them {
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+.student-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+.student-chat-form input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+
+/* My Account Tabs */
+.myacc-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.myacc-tab {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.myacc-tab.active {
+  background: #0b7a48;
+  color: #fff;
+  border-color: #0b7a48;
+}
+
+@media (max-width: 768px) {
+  .mode-switch-pill {
+    order: 4;
+    width: 100%;
+    justify-content: center;
+  }
+}

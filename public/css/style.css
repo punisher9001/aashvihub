@@ -3649,7 +3649,7 @@ body[dir="rtl"] .toast-container {
 
 .gateway-sub {
   font-size: 16px;
-  color: rgba(255, 255, 255, 0.88);
+  color: #4b5563;
   max-width: 780px;
   margin: 0 auto 28px;
   line-height: 1.6;
@@ -3701,7 +3701,7 @@ body[dir="rtl"] .toast-container {
 .gw-btn-link {
   background: transparent;
   border: none;
-  color: #a7f3d0;
+  color: #0b7a48;
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
@@ -3720,12 +3720,13 @@ body[dir="rtl"] .toast-container {
 .gw-dest-label {
   font-size: 13px;
   font-weight: 700;
-  color: #cbd5e1;
+  color: #475569;
 }
 
 .gw-dest-chip {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #f3c6d8;
+  color: #334155;
   padding: 5px 12px;
   border-radius: 999px;
   font-size: 13px;
@@ -3768,8 +3769,8 @@ body[dir="rtl"] .toast-container {
 
 .gw-steps-card {
   margin-top: 22px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #f3c6d8;
   border-radius: 16px;
   padding: 18px 20px;
 }
@@ -3779,7 +3780,7 @@ body[dir="rtl"] .toast-container {
   font-size: 14px;
   letter-spacing: 0.4px;
   text-transform: uppercase;
-  color: #a7f3d0;
+  color: #0b7a48;
   margin-bottom: 12px;
 }
 
@@ -3791,7 +3792,9 @@ body[dir="rtl"] .toast-container {
 }
 
 .gw-step-item {
-  background: rgba(15, 23, 42, 0.55);
+  background: #ffffff;
+  border: 1px solid #f3c6d8;
+  color: #1f2937;
   border-radius: 999px;
   padding: 7px 14px;
   font-size: 13px;

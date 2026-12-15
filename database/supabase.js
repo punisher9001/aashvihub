@@ -3,10 +3,26 @@
  * Uses native fetch (Node 18+) against Supabase PostgREST API.
  */
 
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
-const SUPABASE_KEY = process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || '';
 
 const isConfigured = () => Boolean(SUPABASE_URL && SUPABASE_KEY);
+
+// Always ensure password hashes use bcrypt before persisting to Supabase
+function ensureBcryptHash(passwordOrHash) {
+  const val = String(passwordOrHash || '');
+  if (!val) throw new Error('Password cannot be empty');
+  if (/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(val)) return val;
+  return bcrypt.hashSync(val, 10);
+}
+
+// Strip PostgREST filter metacharacters to prevent query filter manipulation
+function cleanFilterToken(v) {
+  return String(v || '').replace(/[,().*"'\\]/g, '').trim();
+}
 
 const SUBCAT_CAT_MAP = {
   1: { category_id: 1, category: 'Foods', subcategory: 'Jams' },
@@ -516,28 +532,29 @@ const supabaseDb = {
   },
 
   // ---------- New helper: create admin ----------
-  async createAdmin(username, passwordHash) {
+  async createAdmin(username, passwordOrHash) {
+    const hash = ensureBcryptHash(passwordOrHash);
     return sbFetch('/admins', {
       method: 'POST',
-      body: { username, password_hash: passwordHash }
+      body: { username: String(username).trim().toLowerCase(), password_hash: hash }
     });
   },
 
   // ---------- Orders & Delivery PIN System ----------
   async createOrder({ customer, items, subtotal, discount, delivery_fee, total, coupon, method, etaText, deliveryPin }) {
-    const pin = deliveryPin || String(Math.floor(1000 + Math.random() * 9000));
-    const payMethod = String(method || 'COD').toUpperCase();
-    const payStatus = payMethod === 'ONLINE' ? 'Paid' : 'Pending';
+    const pin = deliveryPin || String(crypto.randomInt(1000, 10000));
+    const payMethod = String(method || 'COD').toUpperCase() === 'ONLINE' ? 'ONLINE' : 'COD';
+    const payStatus = 'Pending';
 
     const orderPayload = {
       customer_name: customer.name,
       phone: customer.phone,
       address: customer.address,
       pincode: customer.pincode,
-      subtotal: Number(subtotal || 0),
-      discount: Number(discount || 0),
-      delivery_fee: Number(delivery_fee || 0),
-      total: Number(total || 0),
+      subtotal: Math.max(0, Number(subtotal || 0)),
+      discount: Math.max(0, Number(discount || 0)),
+      delivery_fee: Math.max(0, Number(delivery_fee || 0)),
+      total: Math.max(0, Number(total || 0)),
       coupon: coupon || null,
       payment_method: payMethod,
       payment_status: payStatus,
@@ -562,8 +579,8 @@ const supabaseDb = {
           order_id: orderId,
           product_id: it.id,
           name: (it.name || `Product #${it.id}`) + varLabel,
-          price: Number(it.price || 0),
-          qty: Number(it.qty || 1)
+          price: Math.max(0, Number(it.price || 0)),
+          qty: Math.max(1, parseInt(it.qty, 10) || 1)
         };
       });
 
@@ -600,12 +617,19 @@ const supabaseDb = {
     }
   },
 
-  async findOrdersByQuery(query) {
+  async findOrdersByQuery(query, phoneFilter = '') {
     try {
-      const clean = String(query).trim();
-      let filter = `or=(phone.ilike.*${encodeURIComponent(clean)}*,customer_name.ilike.*${encodeURIComponent(clean)}*)`;
-      if (/^\d+$/.test(clean)) {
-        filter = `or=(id.eq.${clean},phone.ilike.*${encodeURIComponent(clean)}*,customer_name.ilike.*${encodeURIComponent(clean)}*)`;
+      const cleanId = cleanFilterToken(query);
+      const cleanPhone = String(phoneFilter || '').replace(/\D/g, '').slice(-10);
+      let filter = '';
+      if (/^\d+$/.test(cleanId) && cleanPhone.length === 10) {
+        filter = `id=eq.${cleanId}&phone=eq.${encodeURIComponent(cleanPhone)}`;
+      } else if (cleanPhone.length === 10) {
+        filter = `phone=eq.${encodeURIComponent(cleanPhone)}`;
+      } else if (/^\d{10}$/.test(cleanId)) {
+        filter = `phone=eq.${encodeURIComponent(cleanId)}`;
+      } else {
+        return [];
       }
       const [orders, items] = await Promise.all([
         sbFetch(`/orders?select=*&${filter}&order=id.desc&limit=20`),
@@ -706,6 +730,215 @@ const supabaseDb = {
 
   async setTheme(themeKey) {
     return this.setSetting('theme_mode', themeKey);
+  },
+
+  // ---------- Persistent Customer Users ----------
+  async findUserByPhoneOrEmail(identifier) {
+    const clean = cleanFilterToken(identifier);
+    if (!clean) return null;
+    const rows = await sbFetch(`/users?or=(phone.eq.${encodeURIComponent(clean)},email.eq.${encodeURIComponent(clean.toLowerCase())})&select=*&limit=1`);
+    return rows && rows[0] ? rows[0] : null;
+  },
+
+  async findUserById(id) {
+    if (!id) return null;
+    const rows = await sbFetch(`/users?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
+    return rows && rows[0] ? rows[0] : null;
+  },
+
+  async createUser({ name, phone, email, password_hash, is_email_verified = false, is_phone_verified = false, password_version = 0 }) {
+    const safeHash = ensureBcryptHash(password_hash);
+    const inserted = await sbFetch('/users', {
+      method: 'POST',
+      body: {
+        name: String(name || 'Customer').trim(),
+        phone: String(phone || '').trim(),
+        email: String(email || '').trim().toLowerCase(),
+        password_hash: safeHash,
+        is_email_verified: !!is_email_verified,
+        is_phone_verified: !!is_phone_verified,
+        password_version: Number(password_version || 0)
+      }
+    });
+    return Array.isArray(inserted) ? inserted[0] : inserted;
+  },
+
+  async updateUserPassword({ id, phone, password_hash }) {
+    const safeHash = ensureBcryptHash(password_hash);
+    const filter = id ? `id=eq.${encodeURIComponent(id)}` : `phone=eq.${encodeURIComponent(String(phone||'').trim())}`;
+    return sbFetch(`/users?${filter}`, { method: 'PATCH', body: { password_hash: safeHash } });
+  },
+
+  async setUserPasswordVersion(id, pv) {
+    if (!id) return null;
+    return sbFetch(`/users?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: { password_version: Number(pv || 0) } });
+  },
+
+  // ---------- OTP Records (user_otps) ----------
+  async createOtpRecord(record) {
+    const payload = {
+      purpose: String(record.purpose || ''),
+      channel: String(record.channel || ''),
+      target: String(record.target || '').toLowerCase(),
+      code_hash: String(record.code_hash || ''),
+      expires_at: record.expires_at,
+      attempts: Number(record.attempts || 0),
+      max_attempts: Number(record.max_attempts || 5),
+      consumed: !!record.consumed,
+      meta: record.meta || {}
+    };
+    const rows = await sbFetch('/user_otps', { method: 'POST', body: payload });
+    return Array.isArray(rows) ? rows[0] : rows;
+  },
+
+  async getLatestOtpRecord({ purpose, channel, target }) {
+    const rows = await sbFetch(`/user_otps?purpose=eq.${encodeURIComponent(purpose)}&channel=eq.${encodeURIComponent(channel)}&target=eq.${encodeURIComponent(String(target||'').toLowerCase())}&select=*&order=id.desc&limit=1`);
+    return rows && rows[0] ? rows[0] : null;
+  },
+
+  async incrementOtpAttempts(id, attempts) {
+    if (!id) return null;
+    return sbFetch(`/user_otps?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: { attempts: Number(attempts) } });
+  },
+
+  async consumeOtpRecord(id) {
+    if (!id) return null;
+    return sbFetch(`/user_otps?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: { consumed: true, consumed_at: new Date().toISOString() } });
+  },
+
+  // ---------- Consultants Management ----------
+  async getConsultants() {
+    const rows = await sbFetch('/consultants?select=*&order=id.asc');
+    return rows || [];
+  },
+
+  async getConsultantByUsername(username) {
+    const clean = encodeURIComponent(cleanFilterToken(username).toLowerCase());
+    if (!clean) return null;
+    const rows = await sbFetch(`/consultants?username=ilike.${clean}&select=*&limit=1`);
+    return rows && rows[0] ? rows[0] : null;
+  },
+
+  async getConsultantById(id) {
+    const rows = await sbFetch(`/consultants?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
+    return rows && rows[0] ? rows[0] : null;
+  },
+
+  async createConsultant({ name, username, password_hash, specialty }) {
+    const safeHash = ensureBcryptHash(password_hash);
+    const inserted = await sbFetch('/consultants', {
+      method: 'POST',
+      body: {
+        name: String(name).trim(),
+        username: String(username).trim().toLowerCase(),
+        password_hash: safeHash,
+        specialty: String(specialty || 'Study Abroad & Visa Consultant').trim(),
+        is_active: true
+      }
+    });
+    return Array.isArray(inserted) ? inserted[0] : inserted;
+  },
+
+  async deleteConsultant(id) {
+    return sbFetch(`/consultants?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+
+  // ---------- Consultations & Bookings ----------
+  async getConsultations() {
+    const rows = await sbFetch('/consultations?select=*&order=id.desc&limit=200');
+    return rows || [];
+  },
+
+  async getConsultationsByConsultant(consultantId) {
+    const rows = await sbFetch(`/consultations?assigned_consultant_id=eq.${encodeURIComponent(consultantId)}&select=*&order=id.desc`);
+    return rows || [];
+  },
+
+  async getConsultationsByPhoneOrUser({ phone, user_id, email } = {}) {
+    const filters = [];
+    if (user_id && /^\d+$/.test(String(user_id))) filters.push(`user_id.eq.${user_id}`);
+    const cleanPhone = cleanFilterToken(phone);
+    if (cleanPhone) filters.push(`phone.eq.${encodeURIComponent(cleanPhone)}`);
+    const cleanEmail = cleanFilterToken(email).toLowerCase();
+    if (cleanEmail) filters.push(`email.eq.${encodeURIComponent(cleanEmail)}`);
+    if (!filters.length) return [];
+    const rows = await sbFetch(`/consultations?or=(${filters.join(',')})&select=*&order=id.desc`);
+    return rows || [];
+  },
+
+  async getConsultationByCode(bookingCode) {
+    const clean = encodeURIComponent(String(bookingCode || '').trim().toUpperCase());
+    const rows = await sbFetch(`/consultations?booking_code=eq.${clean}&select=*&limit=1`);
+    return rows && rows[0] ? rows[0] : null;
+  },
+
+  async getConsultationById(id) {
+    const rows = await sbFetch(`/consultations?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);
+    return rows && rows[0] ? rows[0] : null;
+  },
+
+  async createConsultation(data) {
+    // Generate sequential ASH-CONS-101+ code if not supplied
+    let bookingCode = data.booking_code;
+    if (!bookingCode) {
+      const existing = await sbFetch('/consultations?select=id&order=id.desc&limit=1').catch(() => []);
+      const nextNum = 101 + ((existing && existing[0] && Number(existing[0].id)) || 0);
+      bookingCode = `ASH-CONS-${nextNum}`;
+    }
+    const payload = {
+      booking_code: bookingCode,
+      user_id: data.user_id || null,
+      full_name: String(data.full_name).trim(),
+      age: data.age ? Number(data.age) : null,
+      phone: String(data.phone).trim(),
+      email: String(data.email || '').trim().toLowerCase(),
+      city_state: String(data.city_state || '').trim(),
+      highest_qualification: String(data.highest_qualification || '').trim(),
+      score_cgpa: String(data.score_cgpa || '').trim(),
+      passing_year: String(data.passing_year || '').trim(),
+      preferred_country: String(data.preferred_country || '').trim(),
+      service_type: String(data.service_type).trim(),
+      fee_paid: Number(data.fee_paid || 0),
+      payment_status: data.payment_status || 'Paid',
+      payment_ref: String(data.payment_ref || '').trim(),
+      status: data.status || 'Pending Approval',
+      progress_stage: data.progress_stage || 'Application Received',
+      assigned_consultant_id: null,
+      assigned_consultant_name: '',
+      assigned_consultant_username: ''
+    };
+    const inserted = await sbFetch('/consultations', { method: 'POST', body: payload });
+    return Array.isArray(inserted) ? inserted[0] : inserted;
+  },
+
+  async updateConsultation(id, patch) {
+    const body = { ...patch, updated_at: new Date().toISOString() };
+    const updated = await sbFetch(`/consultations?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body
+    });
+    return Array.isArray(updated) ? updated[0] : updated;
+  },
+
+  // ---------- Consultation Messages ----------
+  async getConsultationMessages(bookingCode) {
+    const clean = encodeURIComponent(String(bookingCode || '').trim().toUpperCase());
+    const rows = await sbFetch(`/consultation_messages?booking_code=eq.${clean}&select=*&order=id.asc`);
+    return rows || [];
+  },
+
+  async addConsultationMessage({ consultation_id, booking_code, sender_role, sender_name, message }) {
+    const inserted = await sbFetch('/consultation_messages', {
+      method: 'POST',
+      body: {
+        consultation_id: Number(consultation_id),
+        booking_code: String(booking_code).trim().toUpperCase(),
+        sender_role: String(sender_role).trim(),
+        sender_name: String(sender_name).trim(),
+        message: String(message).trim()
+      }
+    });
+    return Array.isArray(inserted) ? inserted[0] : inserted;
   }
 };
 

@@ -96,6 +96,7 @@ try { wishlist = JSON.parse(localStorage.getItem('aashvi_wishlist') || '[]'); } 
 
 let customerUser = null;
 try { customerUser = JSON.parse(localStorage.getItem('customerUser') || 'null'); } catch { customerUser = null; }
+let customerToken = localStorage.getItem('customerToken') || '';
 
 // State
 const st = {
@@ -150,10 +151,14 @@ function showToast(message, type = 'success') {
   }, 2800);
 }
 
-// API Helper
-async function api(url, opt) {
+// API Helper (auto-attaches customerToken when signed in)
+async function api(url, opt = {}) {
   try {
-    const r = await fetch(url, opt);
+    const headers = { ...(opt.headers || {}) };
+    if (customerToken && !headers.Authorization) {
+      headers.Authorization = `Bearer ${customerToken}`;
+    }
+    const r = await fetch(url, { ...opt, headers });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Server request error');
     return j;
@@ -275,12 +280,7 @@ async function openCategory(catId, subId = null) {
   scrollToTopInstant();
 
   // View Visibility Switching
-  const homeView = $('#homeView');
-  const catView = $('#categoryView');
-  const searchView = $('#searchView');
-  if (homeView) homeView.hidden = true;
-  if (catView) catView.hidden = false;
-  if (searchView) searchView.hidden = true;
+  setPortalMode('category');
 
   // Clear search input if switching to category view
   const searchInput = $('#search');
@@ -455,7 +455,31 @@ function renderCategoryProducts() {
   renderProductGrid(filtered, grid, empty, countBadge);
 }
 
-// Return Cleanly to Main Home View
+// Central Portal Mode Switcher: 'gateway' | 'consultancy' | 'home' | 'category' | 'search'
+function setPortalMode(mode) {
+  const gwView = $('#gatewayView');
+  const consView = $('#consultancyView');
+  const homeView = $('#homeView');
+  const catView = $('#categoryView');
+  const searchView = $('#searchView');
+
+  if (gwView) gwView.hidden = mode !== 'gateway';
+  if (consView) consView.hidden = mode !== 'consultancy';
+  if (homeView) homeView.hidden = mode !== 'home';
+  if (catView) catView.hidden = mode !== 'category';
+  if (searchView) searchView.hidden = mode !== 'search';
+
+  const activePill = (mode === 'category' || mode === 'search') ? 'home' : mode;
+  $$('.mode-pill-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === activePill);
+  });
+
+  if (mode === 'consultancy') {
+    loadConsultancyFees().catch(() => {});
+  }
+}
+
+// Return Cleanly to Main Store View
 function goToHome() {
   st.view = 'home';
   st.cat = null;
@@ -466,12 +490,7 @@ function goToHome() {
   const clearBtn = $('#clearSearch');
   if (clearBtn) clearBtn.hidden = true;
 
-  const homeView = $('#homeView');
-  const catView = $('#categoryView');
-  const searchView = $('#searchView');
-  if (homeView) homeView.hidden = false;
-  if (catView) catView.hidden = true;
-  if (searchView) searchView.hidden = true;
+  setPortalMode('home');
 
   loadHomeProducts();
   scrollToTopInstant();
@@ -516,13 +535,7 @@ function handleSearchInput() {
     scrollToTopInstant();
   }
   st.view = 'search';
-
-  const homeView = $('#homeView');
-  const catView = $('#categoryView');
-  const searchView = $('#searchView');
-  if (homeView) homeView.hidden = true;
-  if (catView) catView.hidden = true;
-  if (searchView) searchView.hidden = false;
+  setPortalMode('search');
 
   const clearBtn = $('#clearSearch');
   if (clearBtn) clearBtn.hidden = false;
@@ -1251,11 +1264,9 @@ $('#searchClearBtn')?.addEventListener('click', () => {
 $('#searchEmptyBackBtn')?.addEventListener('click', goToHome);
 
 $('#logoBtn')?.addEventListener('click', () => {
-  if (st.view !== 'home') {
-    goToHome();
-  } else {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  st.view = 'gateway';
+  setPortalMode('gateway');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 // Filter & Sort Toolbar Handlers
@@ -1376,6 +1387,8 @@ $('#applyBtn').onclick = async () => {
 // Order Tracking Modal Handlers
 function openTrackModal() {
   $('#trackInput').value = '';
+  const phoneEl = $('#trackPhoneInput');
+  if (phoneEl) phoneEl.value = (customerUser && customerUser.phone) ? customerUser.phone : '';
   $('#trackResults').innerHTML = '';
   $('#trackModal').hidden = false;
 }
@@ -1387,15 +1400,20 @@ $('#trackModal').onclick = e => { if (e.target.id === 'trackModal') $('#trackMod
 
 $('#trackSubmitBtn').onclick = async () => {
   const q = ($('#trackInput').value || '').trim();
+  const phone = (($('#trackPhoneInput') && $('#trackPhoneInput').value) || '').replace(/\D/g, '').slice(-10);
   const resEl = $('#trackResults');
-  if (!q) {
-    resEl.innerHTML = '<p style="color:#ef4444">Please enter your Order ID or registered mobile number.</p>';
+  if (!q || phone.length !== 10) {
+    resEl.innerHTML = '<p style="color:#ef4444">Enter both Order ID and the registered 10-digit mobile number.</p>';
     return;
   }
 
   resEl.innerHTML = '<p>Searching orders...</p>';
   try {
-    const orders = await api('/api/track/' + encodeURIComponent(q));
+    const orders = await api('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: q, phone })
+    });
     resEl.innerHTML = orders.map(o => {
       const normStatus = (o.order_status || o.status || 'placed').toLowerCase();
       const stepMap = { placed: 1, packed: 2, shipped: 3, delivered: 4, confirmed: 2, pending: 1, cancelled: 0 };
@@ -1620,117 +1638,653 @@ $('#closeWishlistBtn')?.addEventListener('click', () => {
 });
 
 // ==========================================
-// CUSTOMER AUTH FUNCTIONALITY
+// CUSTOMER AUTH & MY ACCOUNT FUNCTIONALITY
 // ==========================================
+let accountChatPollTimer = null;
+let signupSessionId = '';
+let signupEmailVerified = false;
+let signupPhoneVerified = false;
+let forgotResetToken = '';
+let forgotIdentifierValue = '';
+
+function setAuthAlert(msg, type='error') {
+  const el = $('#customerAuthAlert');
+  if (!el) return;
+  el.style.display = msg ? 'block' : 'none';
+  el.textContent = msg || '';
+  el.style.background = type === 'success' ? '#ecfdf5' : (type === 'info' ? '#eff6ff' : '#fee2e2');
+  el.style.color = type === 'success' ? '#166534' : (type === 'info' ? '#1d4ed8' : '#ef4444');
+  el.style.border = '1px solid ' + (type === 'success' ? '#bbf7d0' : (type === 'info' ? '#bfdbfe' : '#fecaca'));
+}
+
+function showAuthPanel(panel) {
+  const login = $('#customerLoginForm');
+  const signup = $('#customerSignupForm');
+  const forgot = $('#customerForgotPanel');
+  const logged = $('#customerLoggedInView');
+  const title = $('#authModalTitle');
+  [login, signup, forgot, logged].forEach(el => { if (el) el.style.display = 'none'; });
+  setAuthAlert('');
+  if (panel === 'login') { if (login) login.style.display = 'block'; if (title) title.textContent = 'Customer Login'; }
+  if (panel === 'signup') { if (signup) signup.style.display = 'block'; if (title) title.textContent = 'Create Account (Sign Up)'; resetSignupUi(); }
+  if (panel === 'forgot') { if (forgot) forgot.style.display = 'block'; if (title) title.textContent = 'Reset Password'; resetForgotUi(); }
+  if (panel === 'account') { if (logged) logged.style.display = 'block'; if (title) title.textContent = 'My Account (Orders & Consultations)'; }
+}
+
+function resetSignupUi() {
+  signupSessionId = ''; signupEmailVerified = false; signupPhoneVerified = false;
+  $('#signupStepDetails').style.display = 'block';
+  $('#signupStepOtp').style.display = 'none';
+  $('#signupEmailStatus').textContent = 'Pending'; $('#signupEmailStatus').style.color = '#b45309';
+  $('#signupPhoneStatus').textContent = 'Pending'; $('#signupPhoneStatus').style.color = '#b45309';
+  $('#signupEmailOtpInput').value = ''; $('#signupPhoneOtpInput').value = '';
+  $('#signupEmailDevHint').style.display = 'none'; $('#signupPhoneDevHint').style.display = 'none';
+  $('#signupEmailMasked').textContent = ''; $('#signupPhoneMasked').textContent = '';
+}
+function resetForgotUi() {
+  forgotResetToken = ''; forgotIdentifierValue = '';
+  $('#forgotStepRequest').style.display = 'block';
+  $('#forgotStepVerify').style.display = 'none';
+  $('#forgotStepReset').style.display = 'none';
+  $('#forgotOtpInput').value = ''; $('#forgotNewPassword').value = ''; $('#forgotConfirmPassword').value = '';
+  $('#forgotDevHint').style.display = 'none'; $('#forgotDevHint').textContent = '';
+}
+
 function updateCustomerAuthUI() {
   const statusEl = $('#customerAuthStatusText');
   if (!statusEl) return;
   if (customerUser && customerUser.name) {
-    statusEl.textContent = 'Hi, ' + customerUser.name.split(' ')[0];
+    statusEl.textContent = 'Hi, ' + customerUser.name.split(' ')[0] + ' ? My Account';
   } else {
-    statusEl.textContent = 'Login / Signup';
+    statusEl.textContent = 'Sign Up / Login';
   }
 }
 
 $('#openCustomerAuthBtn')?.addEventListener('click', () => {
   const modal = $('#customerAuthModal');
-  const loggedView = $('#customerLoggedInView');
-  const loginForm = $('#customerLoginForm');
-  const signupForm = $('#customerSignupForm');
-
-  if (customerUser && customerUser.name) {
+  if (customerUser && customerUser.name && customerToken) {
+    showAuthPanel('account');
     $('#customerLoggedInName').textContent = 'Welcome, ' + customerUser.name;
-    $('#customerLoggedInPhone').textContent = 'Phone: ' + (customerUser.phone || '');
-    loggedView.style.display = 'block';
-    loginForm.style.display = 'none';
-    signupForm.style.display = 'none';
+    $('#customerLoggedInPhone').textContent = `?? ${customerUser.phone || ''}${customerUser.email ? '  ?  ? ' + customerUser.email : ''}`;
+    loadMyAccountDashboard();
   } else {
-    loggedView.style.display = 'none';
-    loginForm.style.display = 'block';
-    signupForm.style.display = 'none';
+    showAuthPanel('login');
   }
   modal.style.display = 'flex';
 });
 
 $('#closeCustomerAuthBtn')?.addEventListener('click', () => {
+  if (accountChatPollTimer) clearInterval(accountChatPollTimer);
   $('#customerAuthModal').style.display = 'none';
 });
 
-$('#toggleToSignup')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  $('#authModalTitle').textContent = 'Customer Sign Up';
-  $('#customerLoginForm').style.display = 'none';
-  $('#customerSignupForm').style.display = 'block';
+$('#toggleToSignup')?.addEventListener('click', (e) => { e.preventDefault(); showAuthPanel('signup'); });
+$('#toggleToLogin')?.addEventListener('click', (e) => { e.preventDefault(); showAuthPanel('login'); });
+// handle any extra toggle links (forgot panel)
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('#backToLoginFromForgot');
+  if (a) { e.preventDefault(); showAuthPanel('login'); }
+});
+$('#forgotPasswordLink')?.addEventListener('click', (e) => { e.preventDefault(); showAuthPanel('forgot'); });
+
+$$('.myacc-tab').forEach(tabBtn => {
+  tabBtn.addEventListener('click', () => {
+    $$('.myacc-tab').forEach(b => b.classList.remove('active'));
+    tabBtn.classList.add('active');
+    const target = tabBtn.dataset.acctab;
+    $('#myAccOrdersTab').style.display = target === 'myAccOrdersTab' ? 'block' : 'none';
+    $('#myAccConsultsTab').style.display = target === 'myAccConsultsTab' ? 'block' : 'none';
+  });
 });
 
-$('#toggleToLogin')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  $('#authModalTitle').textContent = 'Customer Login';
-  $('#customerSignupForm').style.display = 'none';
-  $('#customerLoginForm').style.display = 'block';
-});
+$('#refreshMyAccountBtn')?.addEventListener('click', loadMyAccountDashboard);
 
+async function loadMyAccountDashboard() {
+  if (!customerToken) return;
+  const ordersEl = $('#myAccountOrdersList');
+  const consultsEl = $('#myAccountConsultsList');
+  try {
+    const data = await api('/api/customer/account');
+    const orders = data.orders || [];
+    const consults = data.consultations || [];
+    if ($('#myAccOrdersCount')) $('#myAccOrdersCount').textContent = orders.length;
+    if ($('#myAccConsultsCount')) $('#myAccConsultsCount').textContent = consults.length;
+    if (ordersEl) {
+      if (!orders.length) {
+        ordersEl.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">No e-commerce orders placed with this phone number yet.</div>';
+      } else {
+        ordersEl.innerHTML = orders.map(o => `
+          <div style="border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:10px; background:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <b style="color:#0f172a;">Order #${o.id}</b>
+              <span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:800;">${esc(o.order_status || o.status || 'Placed')}</span>
+            </div>
+            <div style="font-size:13px; color:#334155; margin-bottom:4px;"><strong>Total:</strong> ${inr(o.total)} (${esc(o.payment_method || 'COD')} ? ${esc(o.payment_status || 'Pending')})</div>
+            ${o.delivery_pin ? `<div style="font-size:12.5px; color:#047857; font-weight:800; background:#ecfdf5; display:inline-block; padding:4px 10px; border-radius:8px; border:1px dashed #10b981;">Delivery PIN: ${esc(o.delivery_pin)}</div>` : ''}
+          </div>`).join('');
+      }
+    }
+    if (consultsEl) {
+      if (!consults.length) {
+        consultsEl.innerHTML = `<div style="text-align:center; padding:24px; color:#64748b;"><p>No consultancy bookings found for your phone yet.</p><button type="button" onclick="$('#customerAuthModal').style.display='none'; setPortalMode('consultancy'); $('#consultBookingSection').scrollIntoView({behavior:'smooth'});" style="margin-top:10px; background:#0b7a48; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Book a Consultation</button></div>`;
+      } else {
+        consultsEl.innerHTML = consults.map(c => {
+          const isApproved = c.status !== 'Pending Approval';
+          const isDone = c.status === 'Session Done';
+          return `
+            <div style="border:1.5px solid #cbd5e1; border-radius:14px; padding:14px; margin-bottom:12px; background:#fff;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                <b style="color:#2563eb; font-size:14.5px;">${esc(c.booking_code)}</b>
+                <span style="background:${isDone ? '#dcfce7' : (isApproved ? '#dbeafe' : '#fef3c7')}; color:${isDone ? '#15803d' : (isApproved ? '#1d4ed8' : '#b45309')}; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:800;">${esc(c.status)}</span>
+              </div>
+              <div style="font-size:13.5px; font-weight:700; color:#0f172a;">${esc(c.service_type)} ? ${esc(c.preferred_country)}</div>
+              <div style="font-size:12.5px; color:#475569; margin-top:4px;">Progress Stage: <strong>${esc(c.progress_stage || 'Application Received')}</strong> ? Paid: ?${c.fee_paid}</div>
+              ${c.assigned_consultant_name ? `<div style="font-size:12.5px; color:#0b7a48; font-weight:700; margin-top:6px;">Assigned Consultant: ${esc(c.assigned_consultant_name)} (@${esc(c.assigned_consultant_username)})</div>` : `<div style="font-size:12px; color:#b45309; margin-top:6px;">Awaiting Dr. Mukul / Admin approval &amp; consultant assignment</div>`}
+              ${isDone ? `<div style="margin-top:8px; color:#15803d; font-weight:800; font-size:12.5px;">? Session Completed Successfully</div>` : ''}
+              ${isApproved ? `<div style="margin-top:10px;"><button type="button" onclick="openAccountConsultChat('${esc(c.booking_code)}', '${esc(c.phone)}')" style="background:#0b7a48; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">${isDone ? 'View Archived Chat' : 'Chat with Your Consultant'}</button></div>` : ''}
+            </div>`;
+        }).join('');
+      }
+    }
+  } catch (err) {
+    if (ordersEl) ordersEl.innerHTML = `<div style="color:#ef4444; font-size:13px;">${esc(err.message)}</div>`;
+  }
+}
+
+window.openAccountConsultChat = function(code, phone) {
+  $('#customerAuthModal').style.display = 'none';
+  setPortalMode('consultancy');
+  if ($('#ctCodeInput')) $('#ctCodeInput').value = code;
+  if ($('#ctPhoneInput')) $('#ctPhoneInput').value = phone;
+  trackConsultBooking(code, phone);
+  $('#consultTrackSection')?.scrollIntoView({ behavior: 'smooth' });
+};
+
+function applyCustomerSession(res) {
+  customerUser = res.user;
+  customerToken = res.token || '';
+  localStorage.setItem('customerUser', JSON.stringify(customerUser));
+  if (customerToken) localStorage.setItem('customerToken', customerToken);
+  updateCustomerAuthUI();
+}
+
+// --- Login ---
 $('#customerLoginForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const phone = $('#custLoginPhone').value.trim();
   const password = $('#custLoginPassword').value;
-  const alertEl = $('#customerAuthAlert');
-
-  alertEl.style.display = 'none';
+  setAuthAlert('');
   try {
-    const res = await api('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, password })
-    });
-    customerUser = res.user;
-    localStorage.setItem('customerUser', JSON.stringify(customerUser));
-    updateCustomerAuthUI();
-    $('#customerAuthModal').style.display = 'none';
+    const res = await api('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, password }) });
+    applyCustomerSession(res);
     showToast(`Welcome back, ${customerUser.name}!`, 'success');
+    showAuthPanel('account');
+    $('#customerLoggedInName').textContent = 'Welcome, ' + customerUser.name;
+    $('#customerLoggedInPhone').textContent = `?? ${customerUser.phone || ''}${customerUser.email ? '  ?  ? ' + customerUser.email : ''}`;
+    loadMyAccountDashboard();
   } catch (err) {
-    alertEl.textContent = err.message || 'Login failed';
-    alertEl.style.display = 'block';
+    setAuthAlert(err.message || 'Login failed');
   }
 });
 
+// --- Signup (2-step: details -> OTP verification for email + phone) ---
 $('#customerSignupForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = $('#custSignupName').value.trim();
   const phone = $('#custSignupPhone').value.trim();
+  const email = ($('#custSignupEmail')?.value || '').trim();
   const password = $('#custSignupPassword').value;
-  const alertEl = $('#customerAuthAlert');
-
-  alertEl.style.display = 'none';
+  setAuthAlert('');
+  const btn = $('#signupSendOtpBtn');
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'Sending OTPs...';
   try {
-    const res = await api('/api/auth/signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, phone, password })
+    const res = await api('/api/auth/signup/request-otp', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, phone, email, password })
     });
-    customerUser = res.user;
-    localStorage.setItem('customerUser', JSON.stringify(customerUser));
-    updateCustomerAuthUI();
-    $('#customerAuthModal').style.display = 'none';
-    showToast(`Account created! Welcome, ${customerUser.name}`, 'success');
+    signupSessionId = res.signup_session_id;
+    signupEmailVerified = false; signupPhoneVerified = false;
+    $('#signupStepDetails').style.display = 'none';
+    $('#signupStepOtp').style.display = 'block';
+    $('#signupEmailMasked').textContent = res.email?.masked ? '(' + res.email.masked + ')' : '';
+    $('#signupPhoneMasked').textContent = res.phone?.masked ? '(' + res.phone.masked + ')' : '';
+    // Dev fallback hints (shown only when provider not configured / fallback used)
+    if (res.email && res.email.dev) { const el = $('#signupEmailDevHint'); el.style.display='block'; el.textContent = 'Dev mode: ' + (res.email.message || 'Email OTP logged on server console.'); }
+    if (res.phone && res.phone.dev) { const el = $('#signupPhoneDevHint'); el.style.display='block'; el.textContent = 'Dev mode: ' + (res.phone.message || 'Phone OTP logged on server console.'); }
+    setAuthAlert('OTPs sent. Please verify both Email and Phone to activate your account.', 'success');
   } catch (err) {
-    alertEl.textContent = err.message || 'Signup failed';
-    alertEl.style.display = 'block';
-  }
+    setAuthAlert(err.message || 'Could not send OTPs');
+  } finally { btn.disabled = false; btn.textContent = old; }
+});
+
+async function verifySignupOtp(channel) {
+  if (!signupSessionId) { setAuthAlert('Signup session missing. Please start again.'); return; }
+  const input = channel === 'email' ? $('#signupEmailOtpInput') : $('#signupPhoneOtpInput');
+  const otp = (input.value || '').trim();
+  if (!/^\d{6}$/.test(otp)) { setAuthAlert('Enter a valid 6-digit ' + channel + ' OTP.'); return; }
+  const btn = channel === 'email' ? $('#verifyEmailOtpBtn') : $('#verifyPhoneOtpBtn');
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'Verifying...';
+  try {
+    const res = await api('/api/auth/signup/verify-' + channel + '-otp', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ signup_session_id: signupSessionId, otp })
+    });
+    if (channel === 'email') { signupEmailVerified = true; $('#signupEmailStatus').textContent = 'Verified ?'; $('#signupEmailStatus').style.color = '#15803d'; }
+    if (channel === 'phone') { signupPhoneVerified = true; $('#signupPhoneStatus').textContent = 'Verified ?'; $('#signupPhoneStatus').style.color = '#15803d'; }
+    setAuthAlert(res.message || (channel + ' verified.'), 'success');
+  } catch (err) {
+    setAuthAlert(err.message || 'OTP verification failed');
+  } finally { btn.disabled = false; btn.textContent = old; }
+}
+
+$('#verifyEmailOtpBtn')?.addEventListener('click', () => verifySignupOtp('email'));
+$('#verifyPhoneOtpBtn')?.addEventListener('click', () => verifySignupOtp('phone'));
+
+async function resendSignupOtp(channel) {
+  if (!signupSessionId) { setAuthAlert('Signup session missing. Please start again.'); return; }
+  setAuthAlert('');
+  try {
+    const res = await api('/api/auth/signup/resend-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ signup_session_id: signupSessionId, channel }) });
+    const hintEl = channel === 'email' ? $('#signupEmailDevHint') : $('#signupPhoneDevHint');
+    if (res.dev) { hintEl.style.display='block'; hintEl.textContent = 'Dev mode: ' + (res.message || 'OTP logged on server console.'); }
+    setAuthAlert('A new ' + channel + ' OTP was sent.', 'success');
+  } catch (err) { setAuthAlert(err.message || 'Could not resend OTP'); }
+}
+$('#resendEmailOtpBtn')?.addEventListener('click', () => resendSignupOtp('email'));
+$('#resendPhoneOtpBtn')?.addEventListener('click', () => resendSignupOtp('phone'));
+
+$('#backToSignupDetailsBtn')?.addEventListener('click', () => { resetSignupUi(); setAuthAlert(''); });
+
+$('#completeSignupBtn')?.addEventListener('click', async () => {
+  if (!signupSessionId) { setAuthAlert('Signup session missing. Please start again.'); return; }
+  if (!signupEmailVerified || !signupPhoneVerified) { setAuthAlert('Please verify both Email OTP and Phone OTP first.'); return; }
+  const btn = $('#completeSignupBtn'); const old = btn.textContent; btn.disabled = true; btn.textContent = 'Creating account...';
+  try {
+    const res = await api('/api/auth/signup/complete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ signup_session_id: signupSessionId }) });
+    applyCustomerSession(res);
+    resetSignupUi();
+    showToast(`Account created! Welcome, ${customerUser.name}`, 'success');
+    showAuthPanel('account');
+    $('#customerLoggedInName').textContent = 'Welcome, ' + customerUser.name;
+    $('#customerLoggedInPhone').textContent = `?? ${customerUser.phone || ''}${customerUser.email ? '  ?  ? ' + customerUser.email : ''}`;
+    loadMyAccountDashboard();
+  } catch (err) {
+    setAuthAlert(err.message || 'Could not create account');
+  } finally { btn.disabled = false; btn.textContent = old; }
+});
+
+// --- Forgot / Reset Password (customer-only storefront flow) ---
+$('#sendForgotOtpBtn')?.addEventListener('click', async () => {
+  const identifier = ($('#forgotIdentifierInput').value || '').trim();
+  if (!identifier) { setAuthAlert('Enter your registered email or phone number.'); return; }
+  const btn = $('#sendForgotOtpBtn'); const old = btn.textContent; btn.disabled = true; btn.textContent = 'Sending OTP...';
+  setAuthAlert('');
+  try {
+    const res = await api('/api/auth/forgot-password/request-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier }) });
+    forgotIdentifierValue = identifier;
+    $('#forgotStepRequest').style.display = 'none';
+    $('#forgotStepVerify').style.display = 'block';
+    $('#forgotStepReset').style.display = 'none';
+    $('#forgotMaskedTarget').textContent = res.masked || (res.channel === 'email' ? 'your email' : 'your phone');
+    const hint = $('#forgotDevHint');
+    if (res.dev) { hint.style.display = 'block'; hint.textContent = 'Dev mode: ' + (res.message || 'OTP logged on server console.'); }
+    else { hint.style.display = 'none'; hint.textContent = ''; }
+    setAuthAlert('OTP sent. Please check and enter it below.', 'success');
+  } catch (err) { setAuthAlert(err.message || 'Could not send reset OTP'); }
+  finally { btn.disabled = false; btn.textContent = old; }
+});
+
+$('#resendForgotOtpBtn')?.addEventListener('click', async () => {
+  if (!forgotIdentifierValue) return $('#sendForgotOtpBtn').click();
+  $('#forgotIdentifierInput').value = forgotIdentifierValue;
+  return $('#sendForgotOtpBtn').click();
+});
+
+$('#verifyForgotOtpBtn')?.addEventListener('click', async () => {
+  const otp = ($('#forgotOtpInput').value || '').trim();
+  if (!/^\d{6}$/.test(otp)) { setAuthAlert('Enter a valid 6-digit OTP.'); return; }
+  const btn = $('#verifyForgotOtpBtn'); const old = btn.textContent; btn.disabled = true; btn.textContent = 'Verifying...';
+  setAuthAlert('');
+  try {
+    const res = await api('/api/auth/forgot-password/verify-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: forgotIdentifierValue, otp }) });
+    forgotResetToken = res.reset_token || '';
+    $('#forgotStepVerify').style.display = 'none';
+    $('#forgotStepReset').style.display = 'block';
+    setAuthAlert('OTP verified. Set your new password.', 'success');
+  } catch (err) { setAuthAlert(err.message || 'OTP verification failed'); }
+  finally { btn.disabled = false; btn.textContent = old; }
+});
+
+$('#submitResetPasswordBtn')?.addEventListener('click', async () => {
+  const p1 = ($('#forgotNewPassword').value || '');
+  const p2 = ($('#forgotConfirmPassword').value || '');
+  if (p1.length < 6) { setAuthAlert('New password must be at least 6 characters.'); return; }
+  if (p1 !== p2) { setAuthAlert('Passwords do not match.'); return; }
+  if (!forgotResetToken) { setAuthAlert('Reset session missing. Please verify OTP again.'); return; }
+  const btn = $('#submitResetPasswordBtn'); const old = btn.textContent; btn.disabled = true; btn.textContent = 'Resetting...';
+  setAuthAlert('');
+  try {
+    const res = await api('/api/auth/forgot-password/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reset_token: forgotResetToken, new_password: p1 }) });
+    // invalidate local session
+    localStorage.removeItem('customerUser'); localStorage.removeItem('customerToken'); customerUser = null; customerToken = '';
+    updateCustomerAuthUI();
+    resetForgotUi();
+    showAuthPanel('login');
+    setAuthAlert(res.message || 'Password reset successful. Please login with your new password.', 'success');
+    showToast('Password reset successful. Please login.', 'success');
+  } catch (err) { setAuthAlert(err.message || 'Could not reset password'); }
+  finally { btn.disabled = false; btn.textContent = old; }
 });
 
 $('#customerLogoutBtn')?.addEventListener('click', () => {
+  if (accountChatPollTimer) clearInterval(accountChatPollTimer);
   localStorage.removeItem('customerUser');
+  localStorage.removeItem('customerToken');
   customerUser = null;
+  customerToken = '';
   updateCustomerAuthUI();
   $('#customerAuthModal').style.display = 'none';
   showToast('Logged out successfully', 'info');
 });
 
-// Logo Click to Reset
-$('#logoBtn').onclick = () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+// ==========================================
+// GATEWAY, CONSULTANCY & LIVE CHAT PORTAL
+// ==========================================
+let consultancyFeesCfg = {
+  ug_fee: 1499,
+  pg_fee: 1999,
+  tourist_fee: 999,
+  inquiry_email: 'consult@aashvihub.com',
+  upi_id: 'aashvihub@upi'
 };
+let studentChatPollTimer = null;
+let activeTrackCode = '';
+let activeTrackPhone = '';
+
+function getFeeForService(serviceType) {
+  const s = String(serviceType || '').toLowerCase();
+  if (s.includes('master') || s.includes('pg')) return Number(consultancyFeesCfg.pg_fee || 1999);
+  if (s.includes('tourist') || s.includes('travel')) return Number(consultancyFeesCfg.tourist_fee || 999);
+  return Number(consultancyFeesCfg.ug_fee || 1499);
+}
+
+async function loadConsultancyFees() {
+  try {
+    const cfg = await api('/api/consultancy/fees');
+    consultancyFeesCfg = cfg;
+    if ($('#feeDisplayUg')) $('#feeDisplayUg').textContent = inr(cfg.ug_fee);
+    if ($('#feeDisplayPg')) $('#feeDisplayPg').textContent = inr(cfg.pg_fee);
+    if ($('#feeDisplayTourist')) $('#feeDisplayTourist').textContent = inr(cfg.tourist_fee);
+    if ($('#consultInquiryEmailDisplay')) $('#consultInquiryEmailDisplay').textContent = cfg.inquiry_email || 'consult@aashvihub.com';
+    if ($('#consultEmailLink')) {
+      $('#consultEmailLink').textContent = cfg.inquiry_email || 'consult@aashvihub.com';
+      $('#consultEmailLink').href = `mailto:${cfg.inquiry_email || 'consult@aashvihub.com'}`;
+    }
+    if ($('#consultUpiDisplay')) $('#consultUpiDisplay').textContent = cfg.upi_id || 'aashvihub@upi';
+    updateBookingDynamicFee();
+  } catch (e) {}
+}
+
+function updateBookingDynamicFee() {
+  const sel = $('#cbServiceType');
+  if (!sel) return;
+  const fee = getFeeForService(sel.value);
+  if ($('#bookingDynamicFee')) $('#bookingDynamicFee').textContent = inr(fee);
+  if ($('#payBoxAmount')) $('#payBoxAmount').textContent = inr(fee);
+}
+
+window.selectServiceAndBook = function(serviceName) {
+  setPortalMode('consultancy');
+  const sel = $('#cbServiceType');
+  if (sel) sel.value = serviceName;
+  updateBookingDynamicFee();
+  $('#consultBookingSection')?.scrollIntoView({ behavior: 'smooth' });
+};
+
+$$('.mode-pill-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.mode;
+    st.view = mode;
+    setPortalMode(mode);
+    if (mode === 'home' && !st.products.length) loadHomeProducts();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+$('#gwBookConsultBtn')?.addEventListener('click', () => {
+  st.view = 'consultancy';
+  setPortalMode('consultancy');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+$('#gwExploreStoreBtn')?.addEventListener('click', () => {
+  goToHome();
+});
+
+$('#gwTrackConsultBtn')?.addEventListener('click', () => {
+  st.view = 'consultancy';
+  setPortalMode('consultancy');
+  setTimeout(() => { $('#consultTrackSection')?.scrollIntoView({ behavior: 'smooth' }); }, 80);
+});
+
+$('#openBookingFormBtn')?.addEventListener('click', () => {
+  $('#consultBookingSection')?.scrollIntoView({ behavior: 'smooth' });
+});
+
+$('#jumpToTrackerBtn')?.addEventListener('click', () => {
+  $('#consultTrackSection')?.scrollIntoView({ behavior: 'smooth' });
+});
+
+$('#cbServiceType')?.addEventListener('change', updateBookingDynamicFee);
+
+$('#consultBookingForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#cbSubmitBtn');
+  const msgEl = $('#consultBookingMsg');
+  const successEl = $('#consultSuccessBanner');
+  msgEl.innerHTML = '';
+  btn.disabled = true;
+  btn.textContent = 'Confirming Booking...';
+
+  const payload = {
+    full_name: $('#cbFullName').value.trim(),
+    age: $('#cbAge').value,
+    phone: $('#cbPhone').value.trim(),
+    email: $('#cbEmail').value.trim(),
+    city_state: $('#cbCityState').value.trim(),
+    highest_qualification: $('#cbQualification').value.trim(),
+    score_cgpa: $('#cbScore').value.trim(),
+    passing_year: $('#cbPassingYear').value.trim(),
+    preferred_country: $('#cbCountry').value,
+    service_type: $('#cbServiceType').value,
+    payment_ref: $('#cbPaymentRef').value.trim()
+  };
+
+  try {
+    const res = await api('/api/consultations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const c = res.consultation;
+    if (successEl) {
+      successEl.hidden = false;
+      successEl.innerHTML = `
+        <h4 style="margin:0 0 6px 0; font-size:17px;">🎉 Consultation Booked &amp; Payment Recorded!</h4>
+        <p style="margin:0 0 8px 0; font-size:14px;">Your Unique Booking ID: <strong style="font-size:16px; color:#0b7a48;">${esc(c.booking_code)}</strong> (Fee Paid: ${inr(c.fee_paid)} • Status: ${esc(c.status)})</p>
+        <p style="margin:0; font-size:13px;">Once Dr. Mukul / Admin approves and assigns your consultant, your live chat box below will unlock automatically!</p>
+      `;
+    }
+    $('#consultBookingForm').reset();
+    updateBookingDynamicFee();
+    if ($('#ctCodeInput')) $('#ctCodeInput').value = c.booking_code;
+    if ($('#ctPhoneInput')) $('#ctPhoneInput').value = c.phone;
+    await trackConsultBooking(c.booking_code, c.phone);
+    showToast(`Booking ${c.booking_code} confirmed!`, 'success');
+  } catch (err) {
+    msgEl.innerHTML = `<div style="color:#dc2626; font-weight:700; font-size:13px;">${esc(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✓ Confirm Payment & Get Booking ID';
+  }
+});
+
+$('#consultTrackForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const code = ($('#ctCodeInput').value || '').trim().toUpperCase();
+  const phone = ($('#ctPhoneInput').value || '').trim();
+  await trackConsultBooking(code, phone);
+});
+
+async function trackConsultBooking(code, phone) {
+  const resEl = $('#consultTrackerResult');
+  if (!resEl) return;
+  resEl.innerHTML = '<div style="padding:14px; color:#64748b;">Checking consultation status...</div>';
+  try {
+    const data = await api('/api/consultations/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, phone })
+    });
+    activeTrackCode = data.consultation.booking_code;
+    activeTrackPhone = phone;
+    renderConsultTrackerCard(data.consultation, data.messages || [], true);
+  } catch (err) {
+    resEl.innerHTML = `<div style="color:#dc2626; font-weight:700; padding:12px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px;">${esc(err.message)}</div>`;
+  }
+}
+
+function renderConsultTrackerCard(c, messages, startPolling = false) {
+  const resEl = $('#consultTrackerResult');
+  if (!resEl) return;
+
+  const stepsOrder = ['Pending Approval', 'Approved & Assigned', 'In Progress', 'Session Done'];
+  const curIdx = stepsOrder.indexOf(c.status);
+  const isApproved = curIdx >= 1;
+  const isDone = c.status === 'Session Done';
+
+  resEl.innerHTML = `
+    <div class="tracker-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span style="background:#eff6ff; color:#1d4ed8; font-weight:800; padding:4px 10px; border-radius:8px; font-size:13px;">${esc(c.booking_code)}</span>
+          <strong style="font-size:17px; margin-left:8px; color:#0f172a;">${esc(c.full_name)}</strong>
+        </div>
+        <span style="background:${isDone ? '#dcfce7' : (isApproved ? '#dbeafe' : '#fef3c7')}; color:${isDone ? '#15803d' : (isApproved ? '#1d4ed8' : '#b45309')}; font-weight:800; padding:5px 12px; border-radius:99px; font-size:12.5px;">
+          ${esc(c.status)}
+        </span>
+      </div>
+
+      <div style="font-size:13.5px; color:#334155; margin-top:8px;">
+        <strong>Service:</strong> ${esc(c.service_type)} • <strong>Country:</strong> ${esc(c.preferred_country)} • <strong>Progress Stage:</strong> <span style="color:#0b7a48; font-weight:800;">${esc(c.progress_stage || 'Application Received')}</span>
+      </div>
+
+      <div class="tracker-steps">
+        ${stepsOrder.map((stLabel, idx) => `
+          <div class="t-step ${idx <= curIdx ? 'done' : ''}">${idx <= curIdx ? '✓ ' : ''}${stLabel}</div>
+        `).join('')}
+      </div>
+
+      ${isApproved ? `
+        <div style="background:#ecfdf5; border:1px solid #86efac; border-radius:12px; padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:11.5px; font-weight:800; color:#047857; text-transform:uppercase;">Assigned Consultant</div>
+            <div style="font-size:15px; font-weight:800; color:#064e3b;">${esc(c.assigned_consultant_name || 'Dr. Mukul')} (@${esc(c.assigned_consultant_username || 'drmukul')})</div>
+          </div>
+          ${isDone ? '<span style="background:#15803d; color:#fff; padding:6px 14px; border-radius:99px; font-size:12.5px; font-weight:800;">✓ Session Completed Successfully</span>' : ''}
+        </div>
+
+        <div class="student-chat-wrap">
+          <div class="student-chat-head">
+            <span>💬 Chat with Your Consultant (${esc(c.assigned_consultant_name || 'Consultant')})</span>
+            <span style="font-size:11px; opacity:0.8;">${isDone ? 'Session Locked' : 'Live Updates (4s)'}</span>
+          </div>
+          <div id="studentChatList" class="student-chat-list"></div>
+          ${isDone
+            ? `<div style="background:#dcfce7; color:#166534; padding:12px; text-align:center; font-weight:800; font-size:13px;">✓ Session Completed Successfully — New messages are locked.</div>`
+            : `
+              <form id="studentChatForm" class="student-chat-form">
+                <input type="text" id="studentChatInput" placeholder="Ask your consultant about universities, documents, or visa..." required autocomplete="off">
+                <button type="submit" style="background:#0b7a48; color:#fff; border:none; padding:9px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Send</button>
+              </form>
+            `
+          }
+        </div>
+      ` : `
+        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:14px; color:#92400e; font-size:13.5px; font-weight:600;">
+          ⏳ Your booking &amp; payment (${inr(c.fee_paid)}) are received. Once Dr. Mukul / Admin approves and assigns your consultant, their name and live chat box will unlock right here.
+        </div>
+      `}
+    </div>
+  `;
+
+  if (isApproved) {
+    renderStudentChatMessages(messages);
+    const chatForm = $('#studentChatForm');
+    if (chatForm) {
+      chatForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const input = $('#studentChatInput');
+        const txt = input.value.trim();
+        if (!txt) return;
+        input.value = '';
+        try {
+          await api(`/api/consultations/${encodeURIComponent(c.booking_code)}/messages`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: txt, phone: activeTrackPhone })
+          });
+          await pollStudentChatMessages();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+  }
+
+  if (startPolling) {
+    if (studentChatPollTimer) clearInterval(studentChatPollTimer);
+    studentChatPollTimer = setInterval(() => {
+      if (activeTrackCode && !$('#consultancyView')?.hidden) {
+        pollStudentChatMessages();
+      }
+    }, 4000);
+  }
+}
+
+function renderStudentChatMessages(msgs) {
+  const listEl = $('#studentChatList');
+  if (!listEl) return;
+  if (!msgs || !msgs.length) {
+    listEl.innerHTML = '<div style="text-align:center; color:#64748b; font-size:13px; margin-top:40px;">No messages yet. Start the conversation with your consultant!</div>';
+    return;
+  }
+  const atBottom = listEl.scrollHeight - listEl.scrollTop <= listEl.clientHeight + 40;
+  listEl.innerHTML = msgs.map(m => {
+    const isMe = m.sender_role === 'student';
+    const time = m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    return `
+      <div class="sc-bubble ${isMe ? 'me' : 'them'}">
+        <div style="font-size:10.5px; opacity:0.8; font-weight:700; margin-bottom:2px;">${esc(m.sender_name)} • ${esc(time)}</div>
+        <div>${esc(m.message)}</div>
+      </div>
+    `;
+  }).join('');
+  if (atBottom) listEl.scrollTop = listEl.scrollHeight;
+}
+
+async function pollStudentChatMessages() {
+  if (!activeTrackCode) return;
+  try {
+    const data = await api(`/api/consultations/${encodeURIComponent(activeTrackCode)}/messages?phone=${encodeURIComponent(activeTrackPhone)}`);
+    if (data.consultation && data.consultation.status === 'Session Done') {
+      clearInterval(studentChatPollTimer);
+      renderConsultTrackerCard(data.consultation, data.messages || [], false);
+      return;
+    }
+    renderStudentChatMessages(data.messages || []);
+  } catch (e) {}
+}
 
 // Initialize Application
 (async function init() {
@@ -1745,17 +2299,30 @@ $('#logoBtn').onclick = () => {
 
     st.cfg = await api('/api/config');
     $('#logo').textContent = st.cfg.shop || 'Aashvi Hub';
-    document.title = `${st.cfg.shop} | Owner ${st.cfg.owner_name}`;
+    document.title = `${st.cfg.shop || 'Aashvihub'} — Study | Travel | Explore & Store`;
 
     if (!st.cfg.online_payment) {
       const onlineLbl = $('#onlineLbl');
       if (onlineLbl) onlineLbl.hidden = true;
     }
 
+    // Default Gateway Landing Experience unless ?mode=store or ?mode=consultancy
+    const params = new URLSearchParams(window.location.search);
+    const reqMode = params.get('mode');
+    if (reqMode === 'store') {
+      st.view = 'home';
+      setPortalMode('home');
+    } else if (reqMode === 'consultancy') {
+      st.view = 'consultancy';
+      setPortalMode('consultancy');
+    } else {
+      st.view = 'gateway';
+      setPortalMode('gateway');
+    }
+
     st.catalog = await api('/api/catalog');
     st.cat = null;
     st.sub = null;
-    st.view = 'home';
     renderCats();
 
     if (localStorage.pin) {
@@ -1765,6 +2332,7 @@ $('#logoBtn').onclick = () => {
     applyLang();
     loadTheme().catch(() => {});
     loadHomeProducts();
+    loadConsultancyFees().catch(() => {});
   } catch (err) {
     console.error('Initialization error:', err);
   }

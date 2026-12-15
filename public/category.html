@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Category Products | Aashvi Hub</title>
-  <link rel="stylesheet" href="/css/style.css?v=11">
+  <link rel="stylesheet" href="/css/style.css?v=12">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; padding: 24px 16px; max-width: 1100px; margin: 0 auto; color: #0f172a; }
     .header-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
@@ -71,7 +71,7 @@
             <div class="product-desc">${p.description || ''}</div>
             <div class="price-row">
               <span class="price-val">₹${p.price}</span>
-              ${p.mrp > p.price ? `<span class="price-mrp">₹${p.mrp}</span>` : ''}
+              ${p.mrp > p.price  `<span class="price-mrp">₹${p.mrp}</span>` : ''}
             </div>
             <div class="btn-group">
               <button class="btn-wish" onclick="addToWishlist(${p.id}, '${escapeQuote(p.name)}', ${p.price}, '${escapeQuote(p.image)}')">❤️ Wishlist</button>

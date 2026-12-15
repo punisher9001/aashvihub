@@ -1,65 +1,309 @@
 {
   "settings": [
-    { "k": "shop_name", "v": "Aashvi Hub" },
-    { "k": "owner_name", "v": "Dr Mukul Kumar" },
-    { "k": "owner_phone", "v": "8988227729" },
-    { "k": "owner_whatsapp", "v": "918988227729" },
-    { "k": "owner_title", "v": "Founder & Managing Director" },
-    { "k": "origin_pincode", "v": "110001" },
-    { "k": "delivery_fee", "v": "40" },
-    { "k": "free_delivery_above", "v": "499" },
-    { "k": "remote_prefixes", "v": "18,19,744,78,79" },
-    { "k": "theme_mode", "v": "auto" },
-    { "k": "support_email", "v": "support@aashvihub.com" },
-    { "k": "shop_address", "v": "Aashvi Hub Central Store, New Delhi - 110001" }
+    {
+      "k": "shop_name",
+      "v": "Aashvi Hub"
+    },
+    {
+      "k": "owner_name",
+      "v": "Dr Mukul Kumar"
+    },
+    {
+      "k": "owner_phone",
+      "v": "8988227729"
+    },
+    {
+      "k": "owner_whatsapp",
+      "v": "918988227729"
+    },
+    {
+      "k": "owner_title",
+      "v": "Founder & Managing Director"
+    },
+    {
+      "k": "origin_pincode",
+      "v": "110001"
+    },
+    {
+      "k": "delivery_fee",
+      "v": "40"
+    },
+    {
+      "k": "free_delivery_above",
+      "v": "499"
+    },
+    {
+      "k": "remote_prefixes",
+      "v": "18,19,744,78,79"
+    },
+    {
+      "k": "theme_mode",
+      "v": "auto"
+    },
+    {
+      "k": "support_email",
+      "v": "support@aashvihub.com"
+    },
+    {
+      "k": "shop_address",
+      "v": "Aashvi Hub Central Store, New Delhi - 110001"
+    }
   ],
   "delivery_zones": [
-    { "zone_key": "local", "label": "Same City / Priority Express", "min_days": 1, "max_days": 2 },
-    { "zone_key": "regional", "label": "Same State / Regional Express", "min_days": 2, "max_days": 3 },
-    { "zone_key": "national", "label": "National Delivery (All India)", "min_days": 3, "max_days": 5 },
-    { "zone_key": "remote", "label": "Special & Remote Areas (J&K, NE, Islands)", "min_days": 5, "max_days": 8 }
+    {
+      "zone_key": "local",
+      "label": "Same City / Priority Express",
+      "min_days": 1,
+      "max_days": 2
+    },
+    {
+      "zone_key": "regional",
+      "label": "Same State / Regional Express",
+      "min_days": 2,
+      "max_days": 3
+    },
+    {
+      "zone_key": "national",
+      "label": "National Delivery (All India)",
+      "min_days": 3,
+      "max_days": 5
+    },
+    {
+      "zone_key": "remote",
+      "label": "Special & Remote Areas (J&K, NE, Islands)",
+      "min_days": 5,
+      "max_days": 8
+    }
   ],
   "themes": [
-    { "id": 1, "theme_key": "default", "name": "Aashvi Hub • Owner Dr Mukul Kumar (8988227729)", "start_date": null, "end_date": null },
-    { "id": 2, "theme_key": "diwali", "name": "🪔 Happy Diwali Festive Grand Sale • Extra Savings!", "start_date": "2026-10-20", "end_date": "2026-11-05" },
-    { "id": 3, "theme_key": "eid", "name": "🌙 Eid Mubarak • Special Festive Offerings", "start_date": null, "end_date": null },
-    { "id": 4, "theme_key": "holi", "name": "🎨 Happy Holi Festival • Vibrant Joy & Sweets", "start_date": null, "end_date": null },
-    { "id": 5, "theme_key": "navratri", "name": "🌸 Shubh Navratri • Pure & Healthy Choices", "start_date": null, "end_date": null },
-    { "id": 6, "theme_key": "christmas", "name": "🎄 Merry Christmas & Year-End Mega Savings", "start_date": "2026-12-20", "end_date": "2026-12-31" },
-    { "id": 7, "theme_key": "independence", "name": "🇮🇳 Happy Independence Day • Proudly Indian", "start_date": "2026-08-10", "end_date": "2026-08-18" },
-    { "id": 8, "theme_key": "newyear", "name": "✨ Happy New Year 2027 • Best Offers", "start_date": "2026-12-31", "end_date": "2027-01-05" }
+    {
+      "id": 1,
+      "theme_key": "default",
+      "name": "Aashvi Hub • Owner Dr Mukul Kumar (8988227729)",
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "id": 2,
+      "theme_key": "diwali",
+      "name": "🪔 Happy Diwali Festive Grand Sale • Extra Savings!",
+      "start_date": "2026-10-20",
+      "end_date": "2026-11-05"
+    },
+    {
+      "id": 3,
+      "theme_key": "eid",
+      "name": "🌙 Eid Mubarak • Special Festive Offerings",
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "id": 4,
+      "theme_key": "holi",
+      "name": "🎨 Happy Holi Festival • Vibrant Joy & Sweets",
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "id": 5,
+      "theme_key": "navratri",
+      "name": "🌸 Shubh Navratri • Pure & Healthy Choices",
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "id": 6,
+      "theme_key": "christmas",
+      "name": "🎄 Merry Christmas & Year-End Mega Savings",
+      "start_date": "2026-12-20",
+      "end_date": "2026-12-31"
+    },
+    {
+      "id": 7,
+      "theme_key": "independence",
+      "name": "🇮🇳 Happy Independence Day • Proudly Indian",
+      "start_date": "2026-08-10",
+      "end_date": "2026-08-18"
+    },
+    {
+      "id": 8,
+      "theme_key": "newyear",
+      "name": "✨ Happy New Year 2027 • Best Offers",
+      "start_date": "2026-12-31",
+      "end_date": "2027-01-05"
+    }
   ],
   "categories": [
-    { "id": 1, "name": "Foods", "icon": "🍱", "sort_order": 1, "is_available": 1 },
-    { "id": 2, "name": "Masale & Spices", "icon": "🌶️", "sort_order": 2, "is_available": 1 },
-    { "id": 3, "name": "Clothes", "icon": "👕", "sort_order": 3, "is_available": 1 },
-    { "id": 4, "name": "Electric Parts", "icon": "🔌", "sort_order": 4, "is_available": 1 },
-    { "id": 5, "name": "Fresh Vegetables", "icon": "🥦", "sort_order": 5, "is_available": 1 }
+    {
+      "id": 1,
+      "name": "Foods",
+      "icon": "🍱",
+      "sort_order": 1,
+      "is_available": 1
+    },
+    {
+      "id": 2,
+      "name": "Masale & Spices",
+      "icon": "🌶️",
+      "sort_order": 2,
+      "is_available": 1
+    },
+    {
+      "id": 3,
+      "name": "Clothes",
+      "icon": "👕",
+      "sort_order": 3,
+      "is_available": 1
+    },
+    {
+      "id": 4,
+      "name": "Electric Parts",
+      "icon": "🔌",
+      "sort_order": 4,
+      "is_available": 1
+    },
+    {
+      "id": 5,
+      "name": "Fresh Vegetables",
+      "icon": "🥦",
+      "sort_order": 5,
+      "is_available": 1
+    }
   ],
   "subcategories": [
-    { "id": 1, "category_id": 1, "name": "Jams", "image": "https://images.unsplash.com/photo-1589733955941-5eeaf752f6dd?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 2, "category_id": 1, "name": "Biscuits", "image": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 3, "category_id": 1, "name": "Namkeens", "image": "https://images.unsplash.com/photo-1626132647523-66f5bf380027?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 4, "category_id": 1, "name": "Handmade Chocolates", "image": "https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-
-    { "id": 5, "category_id": 2, "name": "Chai Masala", "image": "https://images.unsplash.com/photo-1597481499750-3e6b22637e12?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 6, "category_id": 2, "name": "Chaat Masala", "image": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 7, "category_id": 2, "name": "Garam Masala", "image": "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 8, "category_id": 2, "name": "Sabzi & Curry Masale", "image": "https://images.unsplash.com/photo-1505253758473-96b3015f27eb?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-
-    { "id": 9, "category_id": 3, "name": "Men", "image": "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 10, "category_id": 3, "name": "Women", "image": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 11, "category_id": 3, "name": "Boys", "image": "https://images.unsplash.com/photo-1519457431-44ccd64a579b?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 12, "category_id": 3, "name": "Girls", "image": "https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-
-    { "id": 13, "category_id": 4, "name": "Cables & Chargers", "image": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 14, "category_id": 4, "name": "Switches & Sockets", "image": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 15, "category_id": 4, "name": "LED Lights & Bulbs", "image": "https://images.unsplash.com/photo-1550524514-c923380b2a3a?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 16, "category_id": 4, "name": "Tools & Components", "image": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-
-    { "id": 17, "category_id": 5, "name": "Daily Fresh Vegetables", "image": "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 18, "category_id": 5, "name": "Leafy Greens", "image": "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=500&q=80", "is_available": 1 },
-    { "id": 19, "category_id": 5, "name": "Seasonal & Salad Veggies", "image": "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=500&q=80", "is_available": 1 }
+    {
+      "id": 1,
+      "category_id": 1,
+      "name": "Jams",
+      "image": "https://images.unsplash.com/photo-1589733955941-5eeaf752f6dd?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 2,
+      "category_id": 1,
+      "name": "Biscuits",
+      "image": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 3,
+      "category_id": 1,
+      "name": "Namkeens",
+      "image": "https://images.unsplash.com/photo-1626132647523-66f5bf380027?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 4,
+      "category_id": 1,
+      "name": "Handmade Chocolates",
+      "image": "https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 5,
+      "category_id": 2,
+      "name": "Chai Masala",
+      "image": "https://images.unsplash.com/photo-1597481499750-3e6b22637e12?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 6,
+      "category_id": 2,
+      "name": "Chaat Masala",
+      "image": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 7,
+      "category_id": 2,
+      "name": "Garam Masala",
+      "image": "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 8,
+      "category_id": 2,
+      "name": "Sabzi & Curry Masale",
+      "image": "https://images.unsplash.com/photo-1505253758473-96b3015f27eb?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 9,
+      "category_id": 3,
+      "name": "Men",
+      "image": "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 10,
+      "category_id": 3,
+      "name": "Women",
+      "image": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 11,
+      "category_id": 3,
+      "name": "Boys",
+      "image": "https://images.unsplash.com/photo-1519457431-44ccd64a579b?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 12,
+      "category_id": 3,
+      "name": "Girls",
+      "image": "https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 13,
+      "category_id": 4,
+      "name": "Cables & Chargers",
+      "image": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 14,
+      "category_id": 4,
+      "name": "Switches & Sockets",
+      "image": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 15,
+      "category_id": 4,
+      "name": "LED Lights & Bulbs",
+      "image": "https://images.unsplash.com/photo-1550524514-c923380b2a3a?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 16,
+      "category_id": 4,
+      "name": "Tools & Components",
+      "image": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 17,
+      "category_id": 5,
+      "name": "Daily Fresh Vegetables",
+      "image": "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 18,
+      "category_id": 5,
+      "name": "Leafy Greens",
+      "image": "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    },
+    {
+      "id": 19,
+      "category_id": 5,
+      "name": "Seasonal & Salad Veggies",
+      "image": "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=500&q=80",
+      "is_available": 1
+    }
   ],
   "products": [
     {
@@ -72,8 +316,17 @@
       "mrp": 160,
       "price": 125,
       "unit": "500 g glass jar",
-      "stock": 80,
-      "is_available": 1
+      "stock": 79,
+      "is_available": 1,
+      "variants": [
+        {
+          "size": "500 g glass jar",
+          "color": "Default",
+          "name": "500 g glass jar",
+          "stock": 79,
+          "price": 125
+        }
+      ]
     },
     {
       "id": 2,
@@ -376,8 +629,22 @@
     }
   ],
   "offers": [
-    { "id": 1, "code": "WELCOME10", "description": "10% OFF on all orders above ₹300", "discount_percent": 10, "min_order": 300, "active": 1 },
-    { "id": 2, "code": "AASHVI20", "description": "Special 20% OFF on orders above ₹999", "discount_percent": 20, "min_order": 999, "active": 1 }
+    {
+      "id": 1,
+      "code": "WELCOME10",
+      "description": "10% OFF on all orders above ₹300",
+      "discount_percent": 10,
+      "min_order": 300,
+      "active": 1
+    },
+    {
+      "id": 2,
+      "code": "AASHVI20",
+      "description": "Special 20% OFF on orders above ₹999",
+      "discount_percent": 20,
+      "min_order": 999,
+      "active": 1
+    }
   ],
   "admins": [
     {

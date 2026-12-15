@@ -391,13 +391,13 @@
     let chatPollTimer = null;
 
     function esc(s) {
-      return String(s  '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
     async function consultApi(url, options = {}) {
       const headers = {
         'Content-Type': 'application/json',
-        ...(consultToken  { 'Authorization': `Bearer ${consultToken}` } : {}),
+        ...(consultToken ? { 'Authorization': `Bearer ${consultToken}` } : {}),
         ...(options.headers || {})
       };
       const res = await fetch(url, { ...options, headers });
@@ -480,7 +480,7 @@
     async function loadAssignedStudents() {
       try {
         const list = await consultApi('/api/consultant/consultations');
-        allAssigned = Array.isArray(list)  list : [];
+        allAssigned = Array.isArray(list) ? list : [];
         $('#assignedCount').textContent = allAssigned.length;
         renderStudentsList();
         if (activeBookingCode) {
@@ -514,7 +514,7 @@
       }
 
       container.innerHTML = filtered.map(c => `
-        <div class="student-card ${c.booking_code === activeBookingCode  'active' : ''}" onclick="selectStudent('${esc(c.booking_code)}')">
+        <div class="student-card ${c.booking_code === activeBookingCode ? 'active' : ''}" onclick="selectStudent('${esc(c.booking_code)}')">
           <div class="sc-top">
             <span class="sc-code">${esc(c.booking_code)}</span>
             <span class="badge ${getStatusBadgeClass(c.status)}">${esc(c.status)}</span>
@@ -571,12 +571,12 @@
 
           <div class="stage-bar">
             <label style="font-size:12.5px; font-weight:800; color:#14532d;">Progress Stage:</label>
-            <select id="consultStageSelect" ${isDone  'disabled' : ''}>
-              ${stages.map(s => `<option value="${esc(s)}" ${c.progress_stage === s  'selected' : ''}>${esc(s)}</option>`).join('')}
+            <select id="consultStageSelect" ${isDone ? 'disabled' : ''}>
+              ${stages.map(s => `<option value="${esc(s)}" ${c.progress_stage === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
             </select>
-            <button id="updateStageBtn" class="btn btn-blue btn-sm" ${isDone  'disabled' : ''} onclick="updateStudentStage(${c.id})">Update Stage</button>
+            <button id="updateStageBtn" class="btn btn-blue btn-sm" ${isDone ? 'disabled' : ''} onclick="updateStudentStage(${c.id})">Update Stage</button>
             ${isDone
-               `<span class="badge badge-done" style="font-size:13px; padding:7px 14px;">✓ Session Completed Successfully</span>`
+               ? `<span class="badge badge-done" style="font-size:13px; padding:7px 14px;">✓ Session Completed Successfully</span>`
               : `<button class="btn btn-primary btn-sm" onclick="markSessionDone(${c.id})">✓ Mark Session Done</button>`
             }
           </div>
@@ -584,13 +584,13 @@
           <div class="chat-box">
             <div class="chat-header">
               <span>💬 Live Chat with ${esc(c.full_name)}</span>
-              <span style="font-size:11.5px; opacity:0.8;">${isDone  'Session Locked' : 'Auto-syncs every 4s'}</span>
+              <span style="font-size:11.5px; opacity:0.8;">${isDone ? 'Session Locked' : 'Auto-syncs every 4s'}</span>
             </div>
             <div id="consultChatMessages" class="chat-messages">
               <div style="text-align:center; color:var(--muted); font-size:13px; margin-top:30px;">Loading messages...</div>
             </div>
             ${isDone
-               `<div class="done-banner">✓ Session Completed Successfully — Chat is archived and locked.</div>`
+               ? `<div class="done-banner">✓ Session Completed Successfully — Chat is archived and locked.</div>`
               : `
                 <form id="consultChatForm" class="chat-input-bar">
                   <input type="text" id="consultChatInput" placeholder="Write guidance, university list, or reply to student..." required autocomplete="off">
@@ -647,9 +647,9 @@
         const wasAtBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 40;
         container.innerHTML = msgs.map(m => {
           const isMe = m.sender_role === 'consultant';
-          const time = m.created_at  new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          const time = m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
           return `
-            <div class="msg-bubble ${isMe  'msg-consultant' : 'msg-student'}">
+            <div class="msg-bubble ${isMe ? 'msg-consultant' : 'msg-student'}">
               <div class="msg-meta">${esc(m.sender_name)} • ${esc(time)}</div>
               <div>${esc(m.message)}</div>
             </div>
@@ -667,7 +667,7 @@
           method: 'PATCH',
           body: JSON.stringify({
             progress_stage: stage,
-            status: stage === 'Session Done'  'Session Done' : 'In Progress'
+            status: stage === 'Session Done' ? 'Session Done' : 'In Progress'
           })
         });
         await loadAssignedStudents();

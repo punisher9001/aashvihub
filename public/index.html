@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Aashvi Hub | Quick-Commerce, Foods, Masale, Clothes, Electric &amp; Veggies</title>
-  <meta name="description" content="Aashvi Hub - Foods, authentic masale, clothes, electric parts and fresh vegetables. Fast Cash on Delivery across India.">
+  <title>Aashvihub â€” Study | Travel | Explore &amp; Store</title>
+  <meta name="description" content="Aashvihub â€” Study Abroad (UG &amp; PG), Immigration, Visa Consultancy &amp; Quick-Commerce Store across India.">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="/css/style.css?v=9">
+  <link rel="stylesheet" href="/css/style.css?v=11">
 </head>
 <body data-theme="default">
   <div id="fx" aria-hidden="true"></div>
@@ -23,16 +23,19 @@
   <div class="top-bar">
     <div class="top-bar-inner">
       <div class="top-bar-left">
-        <span class="top-highlight">⚡ All-India Express Delivery • 100% Genuine Quality</span>
+        <span class="top-highlight">âš¡ All-India Express Delivery â€¢ 100% Genuine Quality</span>
       </div>
       <div class="top-bar-right">
         <button id="openTrackBtn" class="top-btn-track">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
           <span data-t="trackOrder">Track Order</span>
         </button>
-        <button id="openCustomerAuthBtn" class="top-btn-track" style="background:rgba(255,255,255,0.1); border-radius:20px;">
-          <span>👤 <span id="customerAuthStatusText">Login / Signup</span></span>
+        <button id="openCustomerAuthBtn" class="top-btn-track" style="background:rgba(255,255,255,0.14); border-radius:20px; padding:4px 12px;">
+          <span>ðŸ‘¤ <span id="customerAuthStatusText">Sign Up / Login</span></span>
         </button>
+        <a href="/consult" class="top-link" title="Consultant Portal" style="opacity:0.9;">
+          <span>ðŸŽ“ Consultant Desk</span>
+        </a>
         <a href="/admin" class="top-link admin-top" title="Admin Portal">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V18a1 1 0 0 1-2 0v-1.07A7 7 0 0 1 5.07 11H6a1 1 0 0 1 0-2h-.93A7 7 0 0 1 11 5.07V6a1 1 0 0 1 2 0v-.93A7 7 0 0 1 18.93 11H18a1 1 0 0 1 0 2h.93A7 7 0 0 1 13 16.93z"/></svg>
           <span>Admin</span>
@@ -47,7 +50,7 @@
       <!-- Logo Branding -->
       <div class="brand-group" id="logoBtn">
         <div class="brand-emblem">
-          <span class="emblem-icon">🛍️</span>
+          <span class="emblem-icon">ðŸ›ï¸</span>
           <span class="emblem-badge">AH</span>
         </div>
         <div class="brand-text">
@@ -74,7 +77,14 @@
       <div class="search-box">
         <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         <input id="search" class="search-input" data-ph="search" autocomplete="off" placeholder="Search foods, masale, clothes, electric parts, vegetables...">
-        <button id="clearSearch" class="clear-search" hidden aria-label="Clear Search">✕</button>
+        <button id="clearSearch" class="clear-search" hidden aria-label="Clear Search">âœ•</button>
+      </div>
+
+      <!-- Mode Switch Pill (Toggle between Consultancy and Store anytime) -->
+      <div id="modeSwitchBar" class="mode-switch-pill" role="navigation" aria-label="Portal Switcher">
+        <button type="button" class="mode-pill-btn active" data-mode="gateway">âœ¨ Home</button>
+        <button type="button" class="mode-pill-btn" data-mode="consultancy">ðŸŽ“ Consultancy</button>
+        <button type="button" class="mode-pill-btn" data-mode="home">ðŸ›ï¸ Store</button>
       </div>
 
       <!-- Header Action Controls -->
@@ -88,7 +98,7 @@
         <!-- Wishlist Button -->
         <button id="openWishlistBtn" class="cartbtn" aria-label="My Wishlist" style="background:#fff1f2; border:1px solid #fecdd3; color:#e11d48; margin-right:6px; cursor:pointer;">
           <div class="cart-icon-wrap">
-            <span style="font-size:18px;">❤️</span>
+            <span style="font-size:18px;">â¤ï¸</span>
             <span id="wishlistCount" class="cart-badge" style="background:#e11d48; color:white;">0</span>
           </div>
           <div class="cart-text">
@@ -105,7 +115,7 @@
           </div>
           <div class="cart-text">
             <span class="cart-sub" data-t="cart">My Cart</span>
-            <span id="cartTotalHeader" class="cart-price">₹0</span>
+            <span id="cartTotalHeader" class="cart-price">â‚¹0</span>
           </div>
         </button>
       </div>
@@ -115,8 +125,272 @@
   <!-- ETA Delivery Alert Strip -->
   <div id="eta" class="eta" hidden></div>
 
-  <!-- ================= 1. HOME VIEW ================= -->
-  <div id="homeView">
+  <!-- ================= 0. GATEWAY LANDING EXPERIENCE ================= -->
+  <div id="gatewayView">
+    <section class="gateway-hero">
+      <div class="gateway-inner">
+        <div class="gateway-badge">âœ¨ Aashvihub â€” Study | Travel | Explore</div>
+        <h1 class="gateway-title">Study Abroad, Visa Guidance &amp; Everyday Store â€” All in One Trusted Hub</h1>
+        <p class="gateway-sub">
+          Expert guidance for Bachelor's (UG), Master's (PG) Admissions &amp; Tourist Visas across USA, UK, Canada, Australia, Germany &amp; Italy â€” plus India's trusted online store for foods, masale, clothes, electric parts &amp; fresh vegetables.
+        </p>
+
+        <div class="gateway-cta-row">
+          <button type="button" id="gwBookConsultBtn" class="gw-btn gw-btn-primary">
+            <span>ðŸŽ“ Book Your Consult / Explore Us</span>
+          </button>
+          <button type="button" id="gwExploreStoreBtn" class="gw-btn gw-btn-store">
+            <span>ðŸ›ï¸ Explore More in Aashvihub</span>
+          </button>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <button type="button" id="gwTrackConsultBtn" class="gw-btn-link">
+            ðŸ”Ž Already booked? Track Consultation / Chat with Your Consultant â†’
+          </button>
+        </div>
+
+        <!-- Destinations Pill Strip -->
+        <div class="gw-destinations-bar">
+          <span class="gw-dest-label">Top Study &amp; Travel Destinations:</span>
+          <span class="gw-dest-chip">ðŸ‡ºðŸ‡¸ USA</span>
+          <span class="gw-dest-chip">ðŸ‡¬ðŸ‡§ UK</span>
+          <span class="gw-dest-chip">ðŸ‡¨ðŸ‡¦ Canada</span>
+          <span class="gw-dest-chip">ðŸ‡¦ðŸ‡º Australia</span>
+          <span class="gw-dest-chip">ðŸ‡©ðŸ‡ª Germany</span>
+          <span class="gw-dest-chip">ðŸ‡®ðŸ‡¹ Italy</span>
+        </div>
+
+        <!-- Programs & 5-Step Highlights -->
+        <div class="gw-highlights-grid">
+          <div class="gw-card">
+            <div class="gw-card-icon">ðŸŽ“</div>
+            <h3>Study Abroad â€” Bachelor's (UG)</h3>
+            <p>Complete course matching, university shortlisting, SOP/LOR review, and admission support after 12th.</p>
+          </div>
+          <div class="gw-card">
+            <div class="gw-card-icon">ðŸ›ï¸</div>
+            <h3>Study Abroad â€” Master's (PG)</h3>
+            <p>Top MS, MBA &amp; Postgraduate admissions guidance, scholarship tips, and financial documentation review.</p>
+          </div>
+          <div class="gw-card">
+            <div class="gw-card-icon">âœˆï¸</div>
+            <h3>Tourist / Travel Visa</h3>
+            <p>Hassle-free tourist &amp; visitor visa documentation, itinerary preparation, and interview readiness.</p>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Support Roadmap -->
+        <div class="gw-steps-card">
+          <div class="gw-steps-head">Our 5-Step End-to-End Consultancy Support</div>
+          <div class="gw-steps-grid">
+            <div class="gw-step-item"><span>1</span> University / College Selection</div>
+            <div class="gw-step-item"><span>2</span> Admission Guidance</div>
+            <div class="gw-step-item"><span>3</span> Visa Assistance</div>
+            <div class="gw-step-item"><span>4</span> Application Support</div>
+            <div class="gw-step-item"><span>5</span> Travel &amp; Pre-Departure Guidance</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= 1. CONSULTANCY & IMMIGRATION PORTAL ================= -->
+  <div id="consultancyView" hidden>
+    <div class="consult-portal-wrap">
+      <!-- Top Hero Banner inside Consultancy -->
+      <div class="consult-hero-card">
+        <div>
+          <div class="consult-kicker">AASHVIHUB STUDY &amp; VISA CONSULTANCY</div>
+          <h2>Global Education, Admissions &amp; Visa Guidance</h2>
+          <p>Personalized 1-on-1 counseling with Dr. Mukul &amp; certified study abroad advisors. Choose your program below to book and connect directly via live chat.</p>
+          <div class="consult-email-pill">
+            âœ‰ï¸ Official Inquiry Email: <strong id="consultInquiryEmailDisplay">consult@aashvihub.com</strong>
+          </div>
+        </div>
+        <div class="consult-hero-actions">
+          <button type="button" id="openBookingFormBtn" class="gw-btn gw-btn-primary">ðŸ“ Book Your Consult</button>
+          <button type="button" id="jumpToTrackerBtn" class="gw-btn gw-btn-outline">ðŸ’¬ Track Booking / Live Chat</button>
+        </div>
+      </div>
+
+      <!-- Services + Live Dynamic Fees Grid -->
+      <div class="consult-services-grid" id="consultServicesCards">
+        <div class="consult-service-card" data-service="Study Abroad - Bachelor's Program (UG)">
+          <div class="cs-badge">UG ADMISSIONS</div>
+          <h3>Study Abroad â€” Bachelor's Program (UG)</h3>
+          <p>University selection, application filing, SOP &amp; scholarship guidance, and complete student visa preparation.</p>
+          <div class="cs-fee-row">Consultation Fee: <strong id="feeDisplayUg">â‚¹1,499</strong></div>
+          <button type="button" class="btn-select-service" onclick="selectServiceAndBook(&quot;Study Abroad - Bachelor's Program (UG)&quot;)">Book UG Consult â†’</button>
+        </div>
+
+        <div class="consult-service-card" data-service="Study Abroad - Master's Program (PG)">
+          <div class="cs-badge" style="background:#dbeafe; color:#1d4ed8;">PG / MS / MBA</div>
+          <h3>Study Abroad â€” Master's Program (PG)</h3>
+          <p>Shortlisting top global universities across USA, UK, Canada, Australia, Germany &amp; Italy with end-to-end visa filing.</p>
+          <div class="cs-fee-row">Consultation Fee: <strong id="feeDisplayPg">â‚¹1,999</strong></div>
+          <button type="button" class="btn-select-service" onclick="selectServiceAndBook(&quot;Study Abroad - Master's Program (PG)&quot;)">Book PG Consult â†’</button>
+        </div>
+
+        <div class="consult-service-card" data-service="Tourist / Travel Visa Guidance">
+          <div class="cs-badge" style="background:#fef3c7; color:#b45309;">TOURIST &amp; TRAVEL</div>
+          <h3>Tourist / Travel Visa Guidance</h3>
+          <p>Complete document checklist, cover letter, travel itinerary planning, and embassy appointment guidance.</p>
+          <div class="cs-fee-row">Consultation Fee: <strong id="feeDisplayTourist">â‚¹999</strong></div>
+          <button type="button" class="btn-select-service" onclick="selectServiceAndBook('Tourist / Travel Visa Guidance')">Book Visa Consult â†’</button>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Support & Destinations -->
+      <div class="consult-info-band">
+        <div>
+          <h4>ðŸ§­ Step-by-Step Guidance</h4>
+          <ul>
+            <li><strong>University / College Selection:</strong> Profile-matched shortlisting across top ranked colleges</li>
+            <li><strong>Admission Guidance:</strong> Application review, SOP, LOR &amp; documentation checks</li>
+            <li><strong>Visa Assistance:</strong> Complete financial prep, filing &amp; interview tips</li>
+            <li><strong>Application Support:</strong> Accurate deadline &amp; portal tracking</li>
+            <li><strong>Travel &amp; Pre-Departure:</strong> Accommodation, forex, flight &amp; arrival readiness</li>
+          </ul>
+        </div>
+        <div>
+          <h4>ðŸŒ Top Study &amp; Travel Destinations</h4>
+          <div class="dest-pill-grid">
+            <span>ðŸ‡ºðŸ‡¸ United States (USA)</span>
+            <span>ðŸ‡¬ðŸ‡§ United Kingdom (UK)</span>
+            <span>ðŸ‡¨ðŸ‡¦ Canada</span>
+            <span>ðŸ‡¦ðŸ‡º Australia</span>
+            <span>ðŸ‡©ðŸ‡ª Germany</span>
+            <span>ðŸ‡®ðŸ‡¹ Italy</span>
+          </div>
+          <p style="margin-top:12px; font-size:13px; color:#475569;">
+            Have document questions before booking? Email our consultancy desk at <a id="consultEmailLink" href="mailto:consult@aashvihub.com" style="color:#0b7a48; font-weight:700;">consult@aashvihub.com</a>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Booking Form & Dynamic Payment Section -->
+      <div id="consultBookingSection" class="consult-card-panel">
+        <div class="ccp-head">
+          <div>
+            <h3>ðŸ“ Book Your 1-on-1 Consultation</h3>
+            <p>Fill in your academic &amp; travel profile, review the consultation fee, and submit payment reference to receive your Booking ID.</p>
+          </div>
+          <div class="live-fee-pill">Fee: <span id="bookingDynamicFee">â‚¹1,499</span></div>
+        </div>
+
+        <form id="consultBookingForm" class="consult-form-grid">
+          <div class="cf-field">
+            <label>Full Name *</label>
+            <input type="text" id="cbFullName" required placeholder="e.g. Aarav Sharma">
+          </div>
+          <div class="cf-field">
+            <label>Age *</label>
+            <input type="number" id="cbAge" required min="14" max="90" placeholder="e.g. 21">
+          </div>
+          <div class="cf-field">
+            <label>Phone Number *</label>
+            <input type="tel" id="cbPhone" required maxlength="15" placeholder="10-digit mobile number">
+          </div>
+          <div class="cf-field">
+            <label>Email Address *</label>
+            <input type="email" id="cbEmail" required placeholder="you@example.com">
+          </div>
+          <div class="cf-field">
+            <label>City / State *</label>
+            <input type="text" id="cbCityState" required placeholder="e.g. Chandigarh / Punjab">
+          </div>
+          <div class="cf-field">
+            <label>Highest Qualification *</label>
+            <input type="text" id="cbQualification" required placeholder="e.g. 12th CBSE / B.Tech CSE">
+          </div>
+          <div class="cf-field">
+            <label>Percentage / CGPA *</label>
+            <input type="text" id="cbScore" required placeholder="e.g. 84% or 8.2 CGPA">
+          </div>
+          <div class="cf-field">
+            <label>Passing Year *</label>
+            <input type="text" id="cbPassingYear" required placeholder="e.g. 2025">
+          </div>
+          <div class="cf-field">
+            <label>Preferred Country *</label>
+            <select id="cbCountry" required>
+              <option value="USA">USA</option>
+              <option value="UK">UK</option>
+              <option value="Canada">Canada</option>
+              <option value="Australia">Australia</option>
+              <option value="Germany">Germany</option>
+              <option value="Italy">Italy</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="cf-field">
+            <label>Service Type *</label>
+            <select id="cbServiceType" required>
+              <option value="Study Abroad - Bachelor's Program (UG)">Study Abroad - Bachelor's Program (UG)</option>
+              <option value="Study Abroad - Master's Program (PG)">Study Abroad - Master's Program (PG)</option>
+              <option value="Tourist / Travel Visa Guidance">Tourist / Travel Visa Guidance</option>
+            </select>
+          </div>
+
+          <!-- Dynamic Fee Payment Box (UPI / QR / Transaction Ref Confirmation) -->
+          <div class="cf-payment-box">
+            <div class="cf-pay-left">
+              <div class="qr-mock-box" aria-hidden="true">
+                <svg width="86" height="86" viewBox="0 0 80 80" fill="none">
+                  <rect width="80" height="80" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                  <rect x="8" y="8" width="22" height="22" rx="3" stroke="#0f172a" stroke-width="4"/>
+                  <rect x="15" y="15" width="8" height="8" fill="#0b7a48"/>
+                  <rect x="50" y="8" width="22" height="22" rx="3" stroke="#0f172a" stroke-width="4"/>
+                  <rect x="57" y="15" width="8" height="8" fill="#0b7a48"/>
+                  <rect x="8" y="50" width="22" height="22" rx="3" stroke="#0f172a" stroke-width="4"/>
+                  <rect x="15" y="57" width="8" height="8" fill="#0b7a48"/>
+                  <path d="M36 12H44V20H36V12ZM36 28H44V44H28V36H36V28ZM48 36H72V44H48V36ZM38 52H52V60H38V52ZM56 50H72V70H56V62H64V58H56V50ZM38 64H48V72H38V64Z" fill="#0f172a"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size:12px; font-weight:800; color:#0b7a48; text-transform:uppercase;">Step 2: Complete Consultation Fee Payment</div>
+                <div style="font-size:18px; font-weight:800; color:#0f172a; margin:3px 0;">Pay <span id="payBoxAmount">â‚¹1,499</span> via UPI</div>
+                <div style="font-size:13px; color:#334155;">UPI ID: <strong id="consultUpiDisplay">aashvihub@upi</strong> â€¢ Scan QR or pay to UPI ID and enter your UTR / Transaction Reference ID below.</div>
+              </div>
+            </div>
+            <div class="cf-pay-right">
+              <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:5px; color:#0f172a;">UPI Transaction / Reference Number *</label>
+              <input type="text" id="cbPaymentRef" required placeholder="e.g. UPI412398765432">
+              <button type="submit" id="cbSubmitBtn" class="gw-btn gw-btn-primary" style="width:100%; margin-top:10px;">
+                âœ“ Confirm Payment &amp; Get Booking ID
+              </button>
+            </div>
+          </div>
+          <div id="consultBookingMsg" style="grid-column: 1 / -1;"></div>
+        </form>
+
+        <!-- Post-Booking Confirmation Card -->
+        <div id="consultSuccessBanner" class="consult-success-banner" hidden></div>
+      </div>
+
+      <!-- Student Status Tracker & Live Chat Box -->
+      <div id="consultTrackSection" class="consult-card-panel">
+        <div class="ccp-head">
+          <div>
+            <h3>ðŸ”Ž Track Consultation &amp; Live Chat with Your Consultant</h3>
+            <p>Enter your Booking ID (e.g. <code>ASH-CONS-101</code>) and registered Phone Number to check approval status, see your assigned consultant, and chat live.</p>
+          </div>
+        </div>
+
+        <form id="consultTrackForm" class="consult-track-bar">
+          <input type="text" id="ctCodeInput" placeholder="Booking ID (e.g. ASH-CONS-101)" required style="text-transform:uppercase;">
+          <input type="tel" id="ctPhoneInput" placeholder="Registered Phone Number" required>
+          <button type="submit" class="gw-btn gw-btn-primary">Track Status &amp; Open Chat</button>
+        </form>
+
+        <div id="consultTrackerResult" style="margin-top:18px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 1B. E-COMMERCE HOME STOREFRONT VIEW ================= -->
+  <div id="homeView" hidden>
     <!-- Hero & Value Proposition Section -->
     <section class="hero-section">
       <div class="hero-container">
@@ -146,22 +420,22 @@
         <!-- Trust Pillars Grid -->
         <div class="hero-trust-grid">
           <div class="trust-card">
-            <div class="trust-icon">💎</div>
+            <div class="trust-icon">ðŸ’Ž</div>
             <div class="trust-title" data-t="trust_tested">Inspected Quality</div>
             <div class="trust-sub">Verified Quality Assurance</div>
           </div>
           <div class="trust-card">
-            <div class="trust-icon">⚡</div>
+            <div class="trust-icon">âš¡</div>
             <div class="trust-title" data-t="trust_dispatch">Swift Dispatch</div>
             <div class="trust-sub">Fast dispatch from central hub</div>
           </div>
           <div class="trust-card">
-            <div class="trust-icon">🚚</div>
+            <div class="trust-icon">ðŸšš</div>
             <div class="trust-title" data-t="trust_free_del">Free Delivery</div>
-            <div class="trust-sub">On orders over ₹499</div>
+            <div class="trust-sub">On orders over â‚¹499</div>
           </div>
           <div class="trust-card">
-            <div class="trust-icon">🛡️</div>
+            <div class="trust-icon">ðŸ›¡ï¸</div>
             <div class="trust-title" data-t="trust_genuine">100% Genuine</div>
             <div class="trust-sub">Tamper-proof sealed authentic packaging</div>
           </div>
@@ -197,10 +471,10 @@
           <div class="filter-group-price" id="priceChips">
             <span class="filter-label">Price:</span>
             <button class="price-chip on" data-price="all" data-t="filter_all">All</button>
-            <button class="price-chip" data-price="under_100" data-t="price_under_100">Under ₹100</button>
-            <button class="price-chip" data-price="100_300" data-t="price_100_300">₹100 - ₹300</button>
-            <button class="price-chip" data-price="300_500" data-t="price_300_500">₹300 - ₹500</button>
-            <button class="price-chip" data-price="above_500" data-t="price_above_500">Above ₹500</button>
+            <button class="price-chip" data-price="under_100" data-t="price_under_100">Under â‚¹100</button>
+            <button class="price-chip" data-price="100_300" data-t="price_100_300">â‚¹100 - â‚¹300</button>
+            <button class="price-chip" data-price="300_500" data-t="price_300_500">â‚¹300 - â‚¹500</button>
+            <button class="price-chip" data-price="above_500" data-t="price_above_500">Above â‚¹500</button>
           </div>
 
           <div class="filter-group-actions">
@@ -219,7 +493,7 @@
             <span id="productCountBadge" class="count-badge">0 items</span>
           </div>
           <div class="offer-pill" id="couponBannerNotice">
-            <span>🎉 Use Code <strong>WELCOME10</strong> for 10% OFF</span>
+            <span>ðŸŽ‰ Use Code <strong>WELCOME10</strong> for 10% OFF</span>
           </div>
         </div>
 
@@ -228,7 +502,7 @@
 
         <!-- Empty State -->
         <div id="emptyGrid" class="empty-state" hidden>
-          <div class="empty-icon">🔍</div>
+          <div class="empty-icon">ðŸ”</div>
           <h3>No matching products found</h3>
           <p>Try clearing filters or selecting another category.</p>
           <button id="resetSearchBtn" class="btn-pill" data-t="clear_filters">Reset Filters</button>
@@ -240,9 +514,9 @@
         <div class="doctor-card">
           <div class="doctor-avatar-wrap">
             <div class="doctor-avatar">
-              <span class="avatar-sym">🛡️</span>
+              <span class="avatar-sym">ðŸ›¡ï¸</span>
             </div>
-            <span class="verified-check" title="Verified Store">✓</span>
+            <span class="verified-check" title="Verified Store">âœ“</span>
           </div>
           <div class="doctor-info">
             <div class="doctor-badge">Certified Store</div>
@@ -263,11 +537,11 @@
       <div class="category-sticky-nav-inner">
         <button id="catBackToHomeBtn" class="btn-back-home">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-          <span>← Back to Home</span>
+          <span>â† Back to Home</span>
         </button>
 
         <div class="category-active-header">
-          <span id="catViewIcon" class="cat-view-icon">🍲</span>
+          <span id="catViewIcon" class="cat-view-icon">ðŸ²</span>
           <div>
             <h2 id="catViewTitle" class="cat-view-title">Foods</h2>
             <span id="catViewCountBadge" class="cat-view-count">Loading products...</span>
@@ -302,7 +576,7 @@
 
         <!-- Category Empty State -->
         <div id="catEmptyGrid" class="empty-state" hidden>
-          <div class="empty-icon">📦</div>
+          <div class="empty-icon">ðŸ“¦</div>
           <h3>No products found in this subcategory</h3>
           <p>Please select another subcategory tab or go back to home.</p>
           <button class="btn-pill" onclick="st.sub=null; renderSubs(); loadProducts();" style="margin-top:12px;">View All in this Category</button>
@@ -317,7 +591,7 @@
       <div class="search-view-header-inner">
         <button id="searchBackBtn" class="btn-back-home">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-          <span id="searchBackBtnText">← Back</span>
+          <span id="searchBackBtnText">â† Back</span>
         </button>
 
         <div class="search-query-info">
@@ -325,7 +599,7 @@
           <span id="searchCountBadge" class="count-badge">0 items</span>
         </div>
 
-        <button id="searchClearBtn" class="btn-clear-search-view">Clear Search ✕</button>
+        <button id="searchClearBtn" class="btn-clear-search-view">Clear Search âœ•</button>
       </div>
     </div>
 
@@ -333,7 +607,7 @@
       <section id="searchGrid" class="grid"></section>
 
       <div id="searchEmptyGrid" class="empty-state" hidden>
-        <div class="empty-icon">🔍</div>
+        <div class="empty-icon">ðŸ”</div>
         <h3>No matching products found</h3>
         <p>Try searching with another keyword like "masale", "tea", "shirt", "bulb", or "veggies".</p>
         <button id="searchEmptyBackBtn" class="btn-hero-primary" style="margin-top:16px;">Back to Home</button>
@@ -349,7 +623,7 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
         <h3 data-t="cart">My Cart</h3>
       </div>
-      <button id="closeCart" class="btn-close" aria-label="Close Cart">✕</button>
+      <button id="closeCart" class="btn-close" aria-label="Close Cart">âœ•</button>
     </div>
 
     <!-- Free Delivery Progress Tracker -->
@@ -374,10 +648,10 @@
 
     <!-- Bill Summary -->
     <div class="bill-summary">
-      <div class="bill-row"><span data-t="subtotal">Item Total</span><b id="sSub">₹0</b></div>
-      <div class="bill-row discount-row"><span data-t="discount">Discount Savings</span><b id="sDisc">-₹0</b></div>
-      <div class="bill-row"><span data-t="delivery">Delivery Fee</span><b id="sFee">₹40</b></div>
-      <div class="bill-row grand-total"><span data-t="total">To Pay</span><b id="sTotal">₹0</b></div>
+      <div class="bill-row"><span data-t="subtotal">Item Total</span><b id="sSub">â‚¹0</b></div>
+      <div class="bill-row discount-row"><span data-t="discount">Discount Savings</span><b id="sDisc">-â‚¹0</b></div>
+      <div class="bill-row"><span data-t="delivery">Delivery Fee</span><b id="sFee">â‚¹40</b></div>
+      <div class="bill-row grand-total"><span data-t="total">To Pay</span><b id="sTotal">â‚¹0</b></div>
     </div>
 
     <!-- Checkout Form -->
@@ -392,7 +666,7 @@
         <label class="pay-option">
           <input type="radio" name="pay" value="cod" checked>
           <div class="pay-option-content">
-            <span class="pay-name" data-t="cod">💵 Cash on Delivery (COD)</span>
+            <span class="pay-name" data-t="cod">ðŸ’µ Cash on Delivery (COD)</span>
             <span class="pay-sub">Pay safely at doorstep upon delivery</span>
           </div>
         </label>
@@ -408,7 +682,7 @@
   <!-- Product Detail Modal -->
   <div id="modal" class="modal" hidden>
     <div class="modalbox">
-      <button id="closeModal" class="btn-modal-close" aria-label="Close Details">✕</button>
+      <button id="closeModal" class="btn-modal-close" aria-label="Close Details">âœ•</button>
       <div id="modalBody"></div>
     </div>
   </div>
@@ -416,9 +690,9 @@
   <!-- Pincode Picker Modal -->
   <div id="pinModal" class="modal" hidden>
     <div class="modalbox pin-modal-box">
-      <button id="closePinModal" class="btn-modal-close" aria-label="Close">✕</button>
+      <button id="closePinModal" class="btn-modal-close" aria-label="Close">âœ•</button>
       <div class="pin-modal-header">
-        <span class="modal-icon">📍</span>
+        <span class="modal-icon">ðŸ“</span>
         <h3 data-t="pincode">Check Delivery &amp; Pincode</h3>
         <p>Enter your 6-digit delivery pincode to see estimated delivery days across India.</p>
       </div>
@@ -436,14 +710,15 @@
   <!-- Order Tracking Modal -->
   <div id="trackModal" class="modal" hidden>
     <div class="modalbox track-modal-box">
-      <button id="closeTrackModal" class="btn-modal-close" aria-label="Close">✕</button>
-      <div class="track-modal-header">
-        <span class="modal-icon">📦</span>
+      <button id="closeTrackModal" class="btn-modal-close" aria-label="Close">âœ•</button>
+            <div class="track-modal-header">
+        <span class="modal-icon">dY"�</span>
         <h3 data-t="trackOrder">Track Your Order Status</h3>
-        <p>Enter your Order ID or registered 10-digit mobile number</p>
+        <p>Enter your Order ID and registered 10-digit mobile number</p>
       </div>
-      <div class="track-input-group">
-        <input id="trackInput" placeholder="Order ID (e.g. 1) or Mobile Number" autocomplete="off">
+      <div class="track-input-group" style="display:grid; gap:10px;">
+        <input id="trackInput" placeholder="Order ID (e.g. 1024)" autocomplete="off">
+        <input id="trackPhoneInput" placeholder="Registered 10-digit mobile number" autocomplete="off" inputmode="numeric" maxlength="10">
         <button id="trackSubmitBtn" class="btn-track-submit">Track Status</button>
       </div>
       <div id="trackResults" class="track-results-area"></div>
@@ -454,7 +729,7 @@
   <div id="successModal" class="modal" hidden>
     <div class="modalbox success-modal-box">
       <div class="success-icon-wrap">
-        <div class="success-check">✓</div>
+        <div class="success-check">âœ“</div>
       </div>
       <h3 class="success-title">Order Successfully Placed!</h3>
       <p id="successOrderId" class="success-order-id">Order ID: #100</p>
@@ -474,7 +749,7 @@
       <div class="footer-col brand-col">
         <div class="brand-group footer-brand">
           <div class="brand-emblem">
-            <span class="emblem-icon">🛍️</span>
+            <span class="emblem-icon">ðŸ›ï¸</span>
           </div>
           <div class="brand-text">
             <div class="logo-title">Aashvi Hub</div>
@@ -509,17 +784,17 @@
       <div class="footer-col">
         <h4 class="footer-head">Service Promises</h4>
         <div class="footer-badges">
-          <span class="f-badge">⚡ All India Dispatch</span>
-          <span class="f-badge">🔒 100% Secure Payments</span>
-          <span class="f-badge">💵 Cash on Delivery</span>
-          <span class="f-badge">✨ Hand-Picked Quality</span>
+          <span class="f-badge">âš¡ All India Dispatch</span>
+          <span class="f-badge">ðŸ”’ 100% Secure Payments</span>
+          <span class="f-badge">ðŸ’µ Cash on Delivery</span>
+          <span class="f-badge">âœ¨ Hand-Picked Quality</span>
         </div>
       </div>
     </div>
 
     <div class="footer-bottom">
       <div class="footer-bottom-inner">
-        <p>© 2026 Aashvi Hub. All rights reserved.</p>
+        <p>Â© 2026 Aashvi Hub. All rights reserved.</p>
       </div>
     </div>
   </footer>
@@ -529,9 +804,9 @@
     <div style="background:white; border-radius:18px; max-width:540px; width:100%; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
       <div style="padding:18px 24px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
         <h3 style="margin:0; font-family:'Outfit', sans-serif; font-size:20px; display:flex; align-items:center; gap:8px;">
-          <span>❤️</span> My Wishlist (<span id="wishlistModalCount">0</span>)
+          <span>â¤ï¸</span> My Wishlist (<span id="wishlistModalCount">0</span>)
         </h3>
-        <button id="closeWishlistBtn" style="background:none; border:none; font-size:22px; cursor:pointer; color:#64748b;">✕</button>
+        <button id="closeWishlistBtn" style="background:none; border:none; font-size:22px; cursor:pointer; color:#64748b;">âœ•</button>
       </div>
       <div id="wishlistItemsList" style="padding:20px; overflow-y:auto; flex:1;">
         <!-- Injected via app.js?v=6 -->
@@ -539,60 +814,167 @@
     </div>
   </div>
 
-  <!-- Customer Auth Modal (Login / Signup) -->
-  <div id="customerAuthModal" class="modal-backdrop" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:999; justify-content:center; align-items:center; padding:20px;">
-    <div style="background:white; border-radius:18px; max-width:440px; width:100%; padding:30px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-        <h3 id="authModalTitle" style="margin:0; font-family:'Outfit', sans-serif; font-size:22px;">Customer Login</h3>
-        <button id="closeCustomerAuthBtn" style="background:none; border:none; font-size:22px; cursor:pointer; color:#64748b;">✕</button>
+  <!-- Customer Auth & My Account Modal (Persistent Supabase Sign Up / Login) -->
+  <div id="customerAuthModal" class="modal-backdrop" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:10050; justify-content:center; align-items:center; padding:16px;">
+    <div style="background:white; border-radius:18px; max-width:700px; width:100%; max-height:90vh; overflow-y:auto; padding:26px; box-shadow:0 20px 45px rgba(0,0,0,0.28);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
+        <h3 id="authModalTitle" style="margin:0; font-family:'Outfit', sans-serif; font-size:21px;">Customer Login</h3>
+        <button id="closeCustomerAuthBtn" style="background:#f1f5f9; border:none; border-radius:50%; width:32px; height:32px; font-size:18px; cursor:pointer; color:#475569;">âœ•</button>
       </div>
 
-      <div id="customerAuthAlert" style="display:none; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:14px; background:#fee2e2; color:#ef4444;"></div>
+      <div id="customerAuthAlert" style="display:none; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:14px; background:#fee2e2; color:#ef4444; font-weight:600;"></div>
 
-      <div id="customerLoggedInView" style="display:none; text-align:center; padding:10px 0;">
-        <div style="font-size:42px; margin-bottom:10px;">👋</div>
-        <h4 id="customerLoggedInName" style="font-size:18px; margin-bottom:6px;">Welcome!</h4>
-        <p id="customerLoggedInPhone" style="color:#64748b; font-size:14px; margin-bottom:20px;"></p>
-        <button id="customerLogoutBtn" style="background:#ef4444; color:white; border:none; padding:10px 24px; border-radius:8px; font-weight:600; cursor:pointer; width:100%;">Logout</button>
+      <!-- Logged-In My Account Dashboard -->
+      <div id="customerLoggedInView" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:14px 16px; margin-bottom:16px;">
+          <div>
+            <h4 id="customerLoggedInName" style="font-size:17px; margin:0 0 3px 0; color:#0f172a;">Welcome!</h4>
+            <p id="customerLoggedInPhone" style="color:#475569; font-size:13px; margin:0;"></p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="refreshMyAccountBtn" style="background:#fff; color:#0b7a48; border:1px solid #86efac; padding:7px 14px; border-radius:8px; font-weight:700; cursor:pointer; font-size:12.5px;">â†» Refresh</button>
+            <button id="customerLogoutBtn" style="background:#ef4444; color:white; border:none; padding:7px 16px; border-radius:8px; font-weight:700; cursor:pointer; font-size:12.5px;">Logout</button>
+          </div>
+        </div>
+
+        <div class="myacc-tabs">
+          <button type="button" class="myacc-tab active" data-acctab="myAccOrdersTab">ðŸ“¦ My Store Orders (<span id="myAccOrdersCount">0</span>)</button>
+          <button type="button" class="myacc-tab" data-acctab="myAccConsultsTab">ðŸŽ“ My Consultations &amp; Chat (<span id="myAccConsultsCount">0</span>)</button>
+        </div>
+
+        <div id="myAccOrdersTab" class="myacc-pane">
+          <div id="myAccountOrdersList">Loading your orders...</div>
+        </div>
+
+        <div id="myAccConsultsTab" class="myacc-pane" style="display:none;">
+          <div id="myAccountConsultsList">Loading your consultations...</div>
+        </div>
       </div>
 
-      <form id="customerLoginForm">
+      <!-- Customer Login Form -->
+      <form id="customerLoginForm" style="max-width:420px; margin:0 auto;">
         <div style="margin-bottom:14px;">
           <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Mobile Number</label>
           <input type="tel" id="custLoginPhone" placeholder="10-digit mobile number" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
         </div>
-        <div style="margin-bottom:18px;">
+        <div style="margin-bottom:10px;">
           <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Password</label>
-          <input type="password" id="custLoginPassword" placeholder="••••••••" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+          <input type="password" id="custLoginPassword" placeholder="********" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
         </div>
-        <button type="submit" style="width:100%; background:#059669; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Login</button>
+        <div style="text-align:right; margin-bottom:14px;">
+          <a href="#" id="forgotPasswordLink" style="color:#0b7a48; font-size:12.5px; font-weight:700; text-decoration:none;">Forgot Password?</a>
+        </div>
+        <button type="submit" style="width:100%; background:#0b7a48; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Login to My Account</button>
         <p style="text-align:center; font-size:13px; margin-top:14px; color:#64748b;">
-          Don't have an account? <a href="#" id="toggleToSignup" style="color:#059669; font-weight:700; text-decoration:none;">Sign Up</a>
+          Don't have an account? <a href="#" id="toggleToSignup" style="color:#0b7a48; font-weight:700; text-decoration:none;">Sign Up Now</a>
         </p>
       </form>
 
-      <form id="customerSignupForm" style="display:none;">
-        <div style="margin-bottom:12px;">
-          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Full Name</label>
-          <input type="text" id="custSignupName" placeholder="Your Name" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+      <!-- Customer Sign Up Form (OTP-verified Email + Phone before activation) -->
+      <form id="customerSignupForm" style="display:none; max-width:460px; margin:0 auto;">
+        <div id="signupStepDetails">
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Full Name *</label>
+            <input type="text" id="custSignupName" placeholder="Your Full Name" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Phone Number *</label>
+            <input type="tel" id="custSignupPhone" placeholder="10-digit mobile number" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Email Address *</label>
+            <input type="email" id="custSignupEmail" placeholder="you@example.com" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+          </div>
+          <div style="margin-bottom:16px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Create Password *</label>
+            <input type="password" id="custSignupPassword" placeholder="At least 6 characters" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+          </div>
+          <button type="submit" id="signupSendOtpBtn" style="width:100%; background:#0b7a48; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Send Verification OTPs</button>
+          <p style="font-size:12px; color:#64748b; margin-top:10px; text-align:center;">We'll verify your Email and Phone with 6-digit OTPs before activating your account.</p>
         </div>
-        <div style="margin-bottom:12px;">
-          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Mobile Number</label>
-          <input type="tel" id="custSignupPhone" placeholder="10-digit mobile number" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+
+        <div id="signupStepOtp" style="display:none;">
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; padding:10px 12px; border-radius:10px; font-size:12.5px; margin-bottom:14px;">
+            Verify both OTPs to activate your account. OTPs are valid for 5 minutes.
+          </div>
+          <div style="border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:12px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:8px;">
+              <label style="font-size:13px; font-weight:700; color:#0f172a;">Email OTP <span id="signupEmailMasked" style="color:#64748b; font-weight:600;"></span></label>
+              <span id="signupEmailStatus" style="font-size:11.5px; font-weight:800; color:#b45309;">Pending</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="signupEmailOtpInput" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" style="flex:1; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;">
+              <button type="button" id="verifyEmailOtpBtn" style="background:#0b7a48; color:#fff; border:none; padding:10px 12px; border-radius:8px; font-weight:700; cursor:pointer; white-space:nowrap;">Verify</button>
+            </div>
+            <button type="button" id="resendEmailOtpBtn" style="margin-top:8px; background:none; border:none; color:#2563eb; font-size:12px; font-weight:700; cursor:pointer; padding:0;">Resend Email OTP</button>
+            <div id="signupEmailDevHint" style="display:none; margin-top:8px; font-size:11.5px; color:#92400e; background:#fffbeb; border:1px dashed #f59e0b; padding:8px; border-radius:8px;"></div>
+          </div>
+          <div style="border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:14px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:8px;">
+              <label style="font-size:13px; font-weight:700; color:#0f172a;">Phone OTP <span id="signupPhoneMasked" style="color:#64748b; font-weight:600;"></span></label>
+              <span id="signupPhoneStatus" style="font-size:11.5px; font-weight:800; color:#b45309;">Pending</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="signupPhoneOtpInput" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" style="flex:1; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;">
+              <button type="button" id="verifyPhoneOtpBtn" style="background:#0b7a48; color:#fff; border:none; padding:10px 12px; border-radius:8px; font-weight:700; cursor:pointer; white-space:nowrap;">Verify</button>
+            </div>
+            <button type="button" id="resendPhoneOtpBtn" style="margin-top:8px; background:none; border:none; color:#2563eb; font-size:12px; font-weight:700; cursor:pointer; padding:0;">Resend Phone OTP</button>
+            <div id="signupPhoneDevHint" style="display:none; margin-top:8px; font-size:11.5px; color:#92400e; background:#fffbeb; border:1px dashed #f59e0b; padding:8px; border-radius:8px;"></div>
+          </div>
+          <button type="button" id="completeSignupBtn" style="width:100%; background:#166534; color:white; border:none; padding:12px; border-radius:8px; font-weight:800; cursor:pointer;">Create Account (After Verification)</button>
+          <button type="button" id="backToSignupDetailsBtn" style="width:100%; margin-top:10px; background:#fff; color:#475569; border:1px solid #cbd5e1; padding:10px; border-radius:8px; font-weight:700; cursor:pointer;">Back / Edit Details</button>
         </div>
-        <div style="margin-bottom:18px;">
-          <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Create Password</label>
-          <input type="password" id="custSignupPassword" placeholder="At least 6 characters" required style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
-        </div>
-        <button type="submit" style="width:100%; background:#059669; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Create Account</button>
+
         <p style="text-align:center; font-size:13px; margin-top:14px; color:#64748b;">
-          Already have an account? <a href="#" id="toggleToLogin" style="color:#059669; font-weight:700; text-decoration:none;">Login</a>
+          Already have an account? <a href="#" id="toggleToLogin" style="color:#0b7a48; font-weight:700; text-decoration:none;">Login</a>
         </p>
       </form>
+
+      <!-- Customer Forgot / Reset Password (Storefront only) -->
+      <div id="customerForgotPanel" style="display:none; max-width:460px; margin:0 auto;">
+        <div id="forgotStepRequest">
+          <p style="font-size:13px; color:#475569; margin:0 0 14px; line-height:1.6;">Enter your registered Email or Phone Number. We'll send a 6-digit OTP to reset your password.</p>
+          <div style="margin-bottom:14px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Email or Phone Number</label>
+            <input type="text" id="forgotIdentifierInput" placeholder="you@example.com or 10-digit mobile" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+          </div>
+          <button type="button" id="sendForgotOtpBtn" style="width:100%; background:#0b7a48; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Send Reset OTP</button>
+        </div>
+        <div id="forgotStepVerify" style="display:none;">
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; padding:10px 12px; border-radius:10px; font-size:12.5px; margin-bottom:14px;">
+            OTP sent to <b id="forgotMaskedTarget"></b>. Valid for 5 minutes.
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Enter 6-digit OTP</label>
+            <input type="text" id="forgotOtpInput" maxlength="6" inputmode="numeric" placeholder="123456" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+          </div>
+          <button type="button" id="verifyForgotOtpBtn" style="width:100%; background:#0b7a48; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Verify OTP</button>
+          <button type="button" id="resendForgotOtpBtn" style="width:100%; margin-top:10px; background:#fff; color:#2563eb; border:1px solid #bfdbfe; padding:10px; border-radius:8px; font-weight:700; cursor:pointer;">Resend OTP</button>
+          <div id="forgotDevHint" style="display:none; margin-top:10px; font-size:11.5px; color:#92400e; background:#fffbeb; border:1px dashed #f59e0b; padding:8px; border-radius:8px;"></div>
+        </div>
+        <div id="forgotStepReset" style="display:none;">
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; padding:10px 12px; border-radius:10px; font-size:12.5px; margin-bottom:14px;">
+            OTP verified. Set a new password for your account.
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">New Password</label>
+            <input type="password" id="forgotNewPassword" placeholder="At least 6 characters" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+          </div>
+          <div style="margin-bottom:14px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Confirm New Password</label>
+            <input type="password" id="forgotConfirmPassword" placeholder="Re-enter new password" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+          </div>
+          <button type="button" id="submitResetPasswordBtn" style="width:100%; background:#166534; color:white; border:none; padding:12px; border-radius:8px; font-weight:800; cursor:pointer;">Reset Password</button>
+        </div>
+        <p style="text-align:center; font-size:13px; margin-top:14px; color:#64748b;">
+          <a href="#" id="backToLoginFromForgot" style="color:#0b7a48; font-weight:700; text-decoration:none;">Back to Login</a>
+        </p>
+      </div>
     </div>
   </div>
 
-  <script src="/js/i18n.js?v=9"></script>
-  <script src="/js/app.js?v=9"></script>
+  <script src="/js/i18n.js?v=11"></script>
+  <script src="/js/app.js?v=11"></script>
 </body>
 </html>
+
